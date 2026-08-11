@@ -2,6 +2,9 @@
 
 @{
     ViewData["Title"] = "Admin Users";
+
+    string? currentUserId =
+        ViewBag.CurrentUserId as string;
 }
 
 <section class="admin-page">
@@ -217,6 +220,8 @@
 
                             <th>Account Status</th>
 
+                            <th>Actions</th>
+
                         </tr>
 
                     </thead>
@@ -227,7 +232,9 @@
                         {
                             <tr>
 
-                                <!-- USER -->
+                                <!-- ==========================================
+                                     USER
+                                =========================================== -->
 
                                 <td>
 
@@ -268,7 +275,9 @@
 
                                 </td>
 
-                                <!-- ROLE -->
+                                <!-- ==========================================
+                                     ROLE
+                                =========================================== -->
 
                                 <td>
 
@@ -299,7 +308,9 @@
 
                                 </td>
 
-                                <!-- EMAIL STATUS -->
+                                <!-- ==========================================
+                                     EMAIL STATUS
+                                =========================================== -->
 
                                 <td>
 
@@ -330,7 +341,9 @@
 
                                 </td>
 
-                                <!-- ACCOUNT STATUS -->
+                                <!-- ==========================================
+                                     ACCOUNT STATUS
+                                =========================================== -->
 
                                 <td>
 
@@ -358,6 +371,80 @@
 
                                         </span>
                                     }
+
+                                </td>
+
+                                <!-- ==========================================
+                                     ACTIONS
+                                =========================================== -->
+
+                                <td>
+
+                                    <div class="admin-user-actions">
+
+                                        @if (user.Id == currentUserId)
+                                        {
+                                            <span class="admin-current-user-badge">
+
+                                                <i class="fa-solid fa-user-check"
+                                                   aria-hidden="true"></i>
+
+                                                Current Account
+
+                                            </span>
+                                        }
+                                        else if (user.IsLockedOut)
+                                        {
+                                            <form asp-controller="AdminUsers"
+                                                  asp-action="UnlockUser"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@user.Id" />
+
+                                                <button type="submit"
+                                                        class="admin-user-unlock-button">
+
+                                                    <i class="fa-solid fa-lock-open"
+                                                       aria-hidden="true"></i>
+
+                                                    Unlock
+
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="AdminUsers"
+                                                  asp-action="LockUser"
+                                                  method="post"
+                                                  onsubmit="return confirm(
+                                                'Are you sure you want to lock this account?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@user.Id" />
+
+                                                <button type="submit"
+                                                        class="admin-user-lock-button">
+
+                                                    <i class="fa-solid fa-lock"
+                                                       aria-hidden="true"></i>
+
+                                                    Lock
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
 
                                 </td>
 

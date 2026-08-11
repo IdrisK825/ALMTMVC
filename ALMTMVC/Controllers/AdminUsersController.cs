@@ -41,6 +41,9 @@ public class AdminUsersController : Controller
                 .Select(user => user.Id)
                 .ToHashSet();
 
+        string? currentUserId =
+            _userManager.GetUserId(User);
+
         var userViewModels =
             users
                 .Select(
@@ -71,6 +74,9 @@ public class AdminUsersController : Controller
                                     DateTimeOffset.UtcNow
                         })
                 .ToList();
+
+        ViewBag.CurrentUserId =
+            currentUserId;
 
         var viewModel =
             new AdminUsersIndexViewModel
@@ -142,6 +148,9 @@ public class AdminUsersController : Controller
                     email,
 
                 EmailConfirmed =
+                    true,
+
+                LockoutEnabled =
                     true
             };
 
@@ -188,6 +197,179 @@ public class AdminUsersController : Controller
 
         TempData["AdminSuccess"] =
             $"Administrator account {email} was created successfully.";
+
+        return RedirectToAction(
+            nameof(Index));
+    }
+
+    // ==========================================
+    // LOCK USER
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LockUser(
+        string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
+        string? currentUserId =
+            _userManager.GetUserId(User);
+
+        if (id == currentUserId)
+        {
+            TempData["AdminError"] =
+                "You cannot lock the account you are currently signed into.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+
+        IdentityUser? user =
+            await _userManager
+                .FindByIdAsync(id);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        bool isAdmin =
+            await _userManager
+                .IsInRoleAsync(
+                    user,
+                    "Admin");
+
+        if (isAdmin)
+        {
+            var adminUsers =
+                await _userManager
+                    .GetUsersInRoleAsync(
+                        "Admin");
+
+            int activeAdminCount = 0;
+
+            foreach (IdentityUser adminUser
+                     in adminUsers)
+            {
+                bool locked =
+                    adminUser.LockoutEnd.HasValue &&
+                    adminUser.LockoutEnd.Value >
+                        DateTimeOffset.UtcNow;
+
+                if (!locked)
+                {
+                    activeAdminCount++;
+                }
+            }
+
+            if (activeAdminCount <= 1)
+            {
+                TempData["AdminError"] =
+                    "The last active administrator cannot be locked.";
+
+                return RedirectToAction(
+                    nameof(Index));
+            }
+        }
+
+        if (!user.LockoutEnabled)
+        {
+            IdentityResult enableLockoutResult =
+                await _userManager
+                    .SetLockoutEnabledAsync(
+                        user,
+                        true);
+
+            if (!enableLockoutResult.Succeeded)
+            {
+                TempData["AdminError"] =
+                    "The account could not be prepared for lockout.";
+
+                return RedirectToAction(
+                    nameof(Index));
+            }
+        }
+
+        IdentityResult lockResult =
+            await _userManager
+                .SetLockoutEndDateAsync(
+                    user,
+                    DateTimeOffset.MaxValue);
+
+        if (!lockResult.Succeeded)
+        {
+            TempData["AdminError"] =
+                "The account could not be locked.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+
+        string userName =
+            user.Email ??
+            user.UserName ??
+            "User";
+
+        TempData["AdminSuccess"] =
+            $"{userName} was locked successfully.";
+
+        return RedirectToAction(
+            nameof(Index));
+    }
+
+    // ==========================================
+    // UNLOCK USER
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UnlockUser(
+        string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
+        IdentityUser? user =
+            await _userManager
+                .FindByIdAsync(id);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        IdentityResult unlockResult =
+            await _userManager
+                .SetLockoutEndDateAsync(
+                    user,
+                    null);
+
+        if (!unlockResult.Succeeded)
+        {
+            TempData["AdminError"] =
+                "The account could not be unlocked.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+
+        await _userManager
+            .ResetAccessFailedCountAsync(
+                user);
+
+        string userName =
+            user.Email ??
+            user.UserName ??
+            "User";
+
+        TempData["AdminSuccess"] =
+            $"{userName} was unlocked successfully.";
 
         return RedirectToAction(
             nameof(Index));
