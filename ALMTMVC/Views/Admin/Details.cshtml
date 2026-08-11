@@ -2,6 +2,13 @@
 
 @{
     ViewData["Title"] = "Enquiry Details";
+
+    string? assignedUserEmail =
+        ViewBag.AssignedUserEmail as string;
+
+    bool isAssignedToCurrentUser =
+        ViewBag.IsAssignedToCurrentUser is bool assigned &&
+        assigned;
 }
 
 <section class="admin-page">
@@ -101,6 +108,10 @@
 
             </div>
 
+            <!-- ==========================================
+                 ENQUIRY INFORMATION
+            =========================================== -->
+
             <div class="admin-details-grid">
 
                 <div class="admin-detail-item">
@@ -170,7 +181,9 @@
                     <span>Consent to Contact</span>
 
                     <p>
-                        @(Model.ConsentToContact ? "Yes" : "No")
+                        @(Model.ConsentToContact
+                            ? "Yes"
+                            : "No")
                     </p>
 
                 </div>
@@ -204,6 +217,7 @@
                        aria-hidden="true"></i>
 
                     Reply to Customer
+
                 </a>
 
                 <a href="mailto:@Model.Email"
@@ -213,6 +227,7 @@
                        aria-hidden="true"></i>
 
                     Open Email App
+
                 </a>
 
                 @if (!string.IsNullOrWhiteSpace(
@@ -225,6 +240,7 @@
                            aria-hidden="true"></i>
 
                         Call Customer
+
                     </a>
                 }
 
@@ -333,10 +349,13 @@
                     </div>
 
                     <span class="admin-attachment-count">
+
                         @Model.Attachments.Count
+
                         @(Model.Attachments.Count == 1
                             ? "file"
                             : "files")
+
                     </span>
 
                 </div>
@@ -380,7 +399,9 @@
                                 };
 
                             double fileSizeMb =
-                                attachment.FileSize / 1024d / 1024d;
+                                attachment.FileSize /
+                                1024d /
+                                1024d;
 
                             <article class="admin-attachment-card">
 
@@ -398,12 +419,15 @@
                                     </strong>
 
                                     <span>
+
                                         @fileSizeMb.ToString("0.00") MB
                                         ·
+
                                         @(attachment.UploadedAtUtc
                                             .ToLocalTime()
                                             .ToString(
                                                 "dd MMM yyyy HH:mm"))
+
                                     </span>
 
                                 </div>
@@ -417,6 +441,7 @@
                                        aria-hidden="true"></i>
 
                                     Download
+
                                 </a>
 
                             </article>
@@ -445,8 +470,8 @@
 
                         <p>
                             Replies, status changes, attachments,
-                            private notes and priority updates connected
-                            to this enquiry.
+                            private notes, priority changes and
+                            assignments connected to this enquiry.
                         </p>
 
                     </div>
@@ -454,6 +479,7 @@
                     <span class="admin-timeline-count">
 
                         @Model.Activities.Count
+
                         @(Model.Activities.Count == 1
                             ? "activity"
                             : "activities")
@@ -473,8 +499,8 @@
 
                         <p>
                             Replies, status changes, attachments,
-                            private notes and priority updates will
-                            appear here automatically.
+                            private notes, priority updates and
+                            assignments will appear here automatically.
                         </p>
 
                     </div>
@@ -503,6 +529,9 @@
                                     "PriorityChanged" =>
                                         "fa-solid fa-star",
 
+                                    "AssignmentChanged" =>
+                                        "fa-solid fa-user-check",
+
                                     _ =>
                                         "fa-solid fa-circle-info"
                                 };
@@ -525,6 +554,9 @@
                                     "PriorityChanged" =>
                                         "timeline-priority",
 
+                                    "AssignmentChanged" =>
+                                        "timeline-assignment",
+
                                     _ =>
                                         "timeline-default"
                                 };
@@ -543,7 +575,9 @@
 
                                     <div class="admin-timeline-meta">
 
-                                        <h3>@activity.Title</h3>
+                                        <h3>
+                                            @activity.Title
+                                        </h3>
 
                                         <time datetime="@activity.CreatedAtUtc.ToString("O")">
 
@@ -585,9 +619,180 @@
             <h2>Manage Enquiry</h2>
 
             <p>
-                Update the enquiry as it moves through your
-                customer-service process.
+                Update ownership, priority and status as the enquiry
+                moves through your customer-service process.
             </p>
+
+            <!-- ==========================================
+                 ASSIGNMENT MANAGEMENT
+            =========================================== -->
+
+            <div class="admin-assignment-management">
+
+                <div class="admin-assignment-heading">
+
+                    <div>
+
+                        <span class="section-label">
+                            Ownership
+                        </span>
+
+                        <h3>
+                            Enquiry Assignment
+                        </h3>
+
+                    </div>
+
+                    <div class="admin-assignment-icon">
+
+                        <i class="fa-solid fa-user"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                </div>
+
+                @if (string.IsNullOrWhiteSpace(
+                    Model.AssignedToUserId))
+                {
+                    <div class="admin-assignment-status
+                        assignment-unassigned">
+
+                        <i class="fa-solid fa-user-slash"
+                           aria-hidden="true"></i>
+
+                        <div>
+
+                            <strong>
+                                Unassigned
+                            </strong>
+
+                            <span>
+                                Nobody is currently responsible
+                                for this enquiry.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <form asp-controller="Admin"
+                          asp-action="AssignToMe"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="admin-assignment-button">
+
+                            <i class="fa-solid fa-user-plus"
+                               aria-hidden="true"></i>
+
+                            Assign to Me
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <div class="admin-assignment-status
+                        assignment-assigned">
+
+                        <i class="fa-solid fa-user-check"
+                           aria-hidden="true"></i>
+
+                        <div>
+
+                            <strong>
+                                @(string.IsNullOrWhiteSpace(
+                                    assignedUserEmail)
+                                    ? "Assigned administrator"
+                                    : assignedUserEmail)
+                            </strong>
+
+                            @if (Model.AssignedAtUtc.HasValue)
+                            {
+                                <span>
+                                    Assigned
+                                    @(Model.AssignedAtUtc.Value
+                                        .ToLocalTime()
+                                        .ToString(
+                                            "dd MMM yyyy 'at' HH:mm"))
+                                </span>
+                            }
+
+                            @if (isAssignedToCurrentUser)
+                            {
+                                <span class="admin-assigned-to-you">
+
+                                    <i class="fa-solid fa-circle-check"
+                                       aria-hidden="true"></i>
+
+                                    Assigned to you
+
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    @if (!isAssignedToCurrentUser)
+                    {
+                        <form asp-controller="Admin"
+                              asp-action="AssignToMe"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@Model.Id" />
+
+                            <button type="submit"
+                                    class="admin-assignment-button">
+
+                                <i class="fa-solid fa-user-plus"
+                                   aria-hidden="true"></i>
+
+                                Assign to Me
+
+                            </button>
+
+                        </form>
+                    }
+
+                    <form asp-controller="Admin"
+                          asp-action="Unassign"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="admin-unassign-button">
+
+                            <i class="fa-solid fa-user-minus"
+                               aria-hidden="true"></i>
+
+                            Remove Assignment
+
+                        </button>
+
+                    </form>
+                }
+
+            </div>
+
+            <hr class="admin-divider" />
 
             <!-- ==========================================
                  PRIORITY MANAGEMENT
@@ -724,6 +929,7 @@
                        aria-hidden="true"></i>
 
                     Update Status
+
                 </button>
 
             </form>
@@ -736,7 +942,9 @@
 
             <div class="admin-danger-zone">
 
-                <h3>Delete Enquiry</h3>
+                <h3>
+                    Delete Enquiry
+                </h3>
 
                 <p>
                     Deleting an enquiry permanently removes it,
@@ -762,6 +970,7 @@
                            aria-hidden="true"></i>
 
                         Delete Enquiry
+
                     </button>
 
                 </form>

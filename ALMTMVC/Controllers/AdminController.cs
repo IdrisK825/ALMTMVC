@@ -4,6 +4,7 @@ using ALMTMVC.Models;
 using ALMTMVC.Services;
 using ALMTMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,17 +29,20 @@ public class AdminController : Controller
     private readonly IEmailService _emailService;
     private readonly ILogger<AdminController> _logger;
     private readonly IWebHostEnvironment _environment;
+    private readonly UserManager<IdentityUser> _userManager;
 
     public AdminController(
         ApplicationDbContext context,
         IEmailService emailService,
         ILogger<AdminController> logger,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        UserManager<IdentityUser> userManager)
     {
         _context = context;
         _emailService = emailService;
         _logger = logger;
         _environment = environment;
+        _userManager = userManager;
     }
 
     // ==========================================
@@ -52,8 +56,12 @@ public class AdminController : Controller
         bool priorityOnly = false,
         int page = 1)
     {
-        searchTerm = searchTerm?.Trim() ?? string.Empty;
-        statusFilter = statusFilter?.Trim() ?? string.Empty;
+        searchTerm =
+            searchTerm?.Trim() ?? string.Empty;
+
+        statusFilter =
+            statusFilter?.Trim() ?? string.Empty;
+
         page = Math.Max(page, 1);
 
         IQueryable<ContactEnquiry> filteredQuery =
@@ -68,76 +76,123 @@ public class AdminController : Controller
         int totalPages = Math.Max(
             1,
             (int)Math.Ceiling(
-                filteredCount / (double)DefaultPageSize));
+                filteredCount /
+                (double)DefaultPageSize));
 
         if (page > totalPages)
         {
             page = totalPages;
         }
 
-        var enquiries = await filteredQuery
-
-            // Priority enquiries always appear first.
-            .OrderByDescending(
-                enquiry => enquiry.IsPriority)
-
-            // Within each group, newest appears first.
-            .ThenByDescending(
-                enquiry => enquiry.SubmittedAtUtc)
-
-            .Skip((page - 1) * DefaultPageSize)
-            .Take(DefaultPageSize)
-            .ToListAsync();
-
-        var viewModel = new AdminDashboardViewModel
-        {
-            Enquiries = enquiries,
-
-            TotalEnquiries =
-                await _context.ContactEnquiries.CountAsync(),
-
-            NewEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.Status == "New"),
-
-            ContactedEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.Status == "Contacted"),
-
-            CompletedEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.Status == "Completed"),
-
-            QuotedEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.Status == "Quoted"),
-
-            ClosedEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.Status == "Closed"),
-
-            SpamEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.Status == "Spam"),
-
-            PriorityEnquiries =
-                await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.IsPriority),
-
-            EnquiriesLast7Days =
-                await _context.ContactEnquiries.CountAsync(
+        var enquiries =
+            await filteredQuery
+                .OrderByDescending(
                     enquiry =>
-                        enquiry.SubmittedAtUtc >=
-                        DateTime.UtcNow.AddDays(-7)),
+                        enquiry.IsPriority)
+                .ThenByDescending(
+                    enquiry =>
+                        enquiry.SubmittedAtUtc)
+                .Skip(
+                    (page - 1) *
+                    DefaultPageSize)
+                .Take(DefaultPageSize)
+                .ToListAsync();
 
-            FilteredEnquiries = filteredCount,
-            SearchTerm = searchTerm,
-            StatusFilter = statusFilter,
-            PriorityOnly = priorityOnly,
-            CurrentPage = page,
-            PageSize = DefaultPageSize,
-            TotalPages = totalPages
-        };
+        var viewModel =
+            new AdminDashboardViewModel
+            {
+                Enquiries = enquiries,
+
+                TotalEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(),
+
+                NewEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.Status ==
+                                "New"),
+
+                ContactedEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.Status ==
+                                "Contacted"),
+
+                CompletedEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.Status ==
+                                "Completed"),
+
+                QuotedEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.Status ==
+                                "Quoted"),
+
+                ClosedEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.Status ==
+                                "Closed"),
+
+                SpamEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.Status ==
+                                "Spam"),
+
+                PriorityEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.IsPriority),
+
+                EnquiriesLast7Days =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.SubmittedAtUtc >=
+                                DateTime.UtcNow
+                                    .AddDays(-7)),
+
+                FilteredEnquiries =
+                    filteredCount,
+
+                SearchTerm =
+                    searchTerm,
+
+                StatusFilter =
+                    statusFilter,
+
+                PriorityOnly =
+                    priorityOnly,
+
+                CurrentPage =
+                    page,
+
+                PageSize =
+                    DefaultPageSize,
+
+                TotalPages =
+                    totalPages
+            };
 
         return View(viewModel);
     }
@@ -152,8 +207,11 @@ public class AdminController : Controller
         string? statusFilter,
         bool priorityOnly = false)
     {
-        searchTerm = searchTerm?.Trim() ?? string.Empty;
-        statusFilter = statusFilter?.Trim() ?? string.Empty;
+        searchTerm =
+            searchTerm?.Trim() ?? string.Empty;
+
+        statusFilter =
+            statusFilter?.Trim() ?? string.Empty;
 
         IQueryable<ContactEnquiry> filteredQuery =
             BuildFilteredQuery(
@@ -161,14 +219,18 @@ public class AdminController : Controller
                 statusFilter,
                 priorityOnly);
 
-        var enquiries = await filteredQuery
-            .OrderByDescending(
-                enquiry => enquiry.IsPriority)
-            .ThenByDescending(
-                enquiry => enquiry.SubmittedAtUtc)
-            .ToListAsync();
+        var enquiries =
+            await filteredQuery
+                .OrderByDescending(
+                    enquiry =>
+                        enquiry.IsPriority)
+                .ThenByDescending(
+                    enquiry =>
+                        enquiry.SubmittedAtUtc)
+                .ToListAsync();
 
-        var csv = new StringBuilder();
+        var csv =
+            new StringBuilder();
 
         csv.Append('\uFEFF');
 
@@ -179,35 +241,61 @@ public class AdminController : Controller
 
         foreach (var enquiry in enquiries)
         {
-            csv.AppendLine(string.Join(",",
-                EscapeCsv(enquiry.Id.ToString()),
-                EscapeCsv(enquiry.FullName),
-                EscapeCsv(enquiry.Email),
-                EscapeCsv(enquiry.PhoneNumber),
-                EscapeCsv(enquiry.CompanyName),
-                EscapeCsv(enquiry.ServiceRequired),
-                EscapeCsv(enquiry.ProjectLocation),
-                EscapeCsv(enquiry.Message),
-                EscapeCsv(
-                    enquiry.ConsentToContact
-                        ? "Yes"
-                        : "No"),
-                EscapeCsv(
-                    enquiry.SubmittedAtUtc
-                        .ToLocalTime()
-                        .ToString("yyyy-MM-dd HH:mm")),
-                EscapeCsv(enquiry.Status),
-                EscapeCsv(
-                    enquiry.IsPriority
-                        ? "Yes"
-                        : "No")));
+            csv.AppendLine(
+                string.Join(
+                    ",",
+                    EscapeCsv(
+                        enquiry.Id.ToString()),
+
+                    EscapeCsv(
+                        enquiry.FullName),
+
+                    EscapeCsv(
+                        enquiry.Email),
+
+                    EscapeCsv(
+                        enquiry.PhoneNumber),
+
+                    EscapeCsv(
+                        enquiry.CompanyName),
+
+                    EscapeCsv(
+                        enquiry.ServiceRequired),
+
+                    EscapeCsv(
+                        enquiry.ProjectLocation),
+
+                    EscapeCsv(
+                        enquiry.Message),
+
+                    EscapeCsv(
+                        enquiry.ConsentToContact
+                            ? "Yes"
+                            : "No"),
+
+                    EscapeCsv(
+                        enquiry
+                            .SubmittedAtUtc
+                            .ToLocalTime()
+                            .ToString(
+                                "yyyy-MM-dd HH:mm")),
+
+                    EscapeCsv(
+                        enquiry.Status),
+
+                    EscapeCsv(
+                        enquiry.IsPriority
+                            ? "Yes"
+                            : "No")));
         }
 
         byte[] fileContents =
-            Encoding.UTF8.GetBytes(csv.ToString());
+            Encoding.UTF8.GetBytes(
+                csv.ToString());
 
         string fileName =
-            $"ALMT-Enquiries-{DateTime.Now:yyyy-MM-dd-HHmm}.csv";
+            $"ALMT-Enquiries-" +
+            $"{DateTime.Now:yyyy-MM-dd-HHmm}.csv";
 
         return File(
             fileContents,
@@ -220,29 +308,72 @@ public class AdminController : Controller
     // ==========================================
 
     [HttpGet]
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(
+        int id)
     {
-        var enquiry = await _context.ContactEnquiries
-            .AsNoTracking()
-            .Include(enquiry => enquiry.Activities)
-            .Include(enquiry => enquiry.Attachments)
-            .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == id);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .AsNoTracking()
+                .Include(
+                    enquiry =>
+                        enquiry.Activities)
+                .Include(
+                    enquiry =>
+                        enquiry.Attachments)
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
 
         if (enquiry is null)
         {
             return NotFound();
         }
 
-        enquiry.Activities = enquiry.Activities
-            .OrderByDescending(
-                activity => activity.CreatedAtUtc)
-            .ToList();
+        enquiry.Activities =
+            enquiry.Activities
+                .OrderByDescending(
+                    activity =>
+                        activity.CreatedAtUtc)
+                .ToList();
 
-        enquiry.Attachments = enquiry.Attachments
-            .OrderByDescending(
-                attachment => attachment.UploadedAtUtc)
-            .ToList();
+        enquiry.Attachments =
+            enquiry.Attachments
+                .OrderByDescending(
+                    attachment =>
+                        attachment.UploadedAtUtc)
+                .ToList();
+
+        // ==========================================
+        // ASSIGNED USER DISPLAY INFORMATION
+        // ==========================================
+
+        if (!string.IsNullOrWhiteSpace(
+            enquiry.AssignedToUserId))
+        {
+            IdentityUser? assignedUser =
+                await _userManager
+                    .FindByIdAsync(
+                        enquiry.AssignedToUserId);
+
+            ViewBag.AssignedUserEmail =
+                assignedUser?.Email ??
+                assignedUser?.UserName ??
+                "Unknown administrator";
+        }
+        else
+        {
+            ViewBag.AssignedUserEmail = null;
+        }
+
+        string? currentUserId =
+            _userManager.GetUserId(User);
+
+        ViewBag.IsAssignedToCurrentUser =
+            !string.IsNullOrWhiteSpace(
+                currentUserId) &&
+            enquiry.AssignedToUserId ==
+                currentUserId;
 
         return View(enquiry);
     }
@@ -256,10 +387,13 @@ public class AdminController : Controller
     public async Task<IActionResult> AddNote(
         AdminNoteViewModel model)
     {
-        var enquiry = await _context.ContactEnquiries
-            .FirstOrDefaultAsync(
-                enquiry =>
-                    enquiry.Id == model.EnquiryId);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id ==
+                        model.EnquiryId);
 
         if (enquiry is null)
         {
@@ -270,39 +404,66 @@ public class AdminController : Controller
         {
             string errorMessage =
                 ModelState.Values
-                    .SelectMany(value => value.Errors)
-                    .Select(error => error.ErrorMessage)
+                    .SelectMany(
+                        value =>
+                            value.Errors)
+                    .Select(
+                        error =>
+                            error.ErrorMessage)
                     .FirstOrDefault()
                 ?? "Please enter a valid note.";
 
-            TempData["AdminError"] = errorMessage;
+            TempData["AdminError"] =
+                errorMessage;
 
             return RedirectToAction(
                 nameof(Details),
-                new { id = model.EnquiryId });
+                new
+                {
+                    id =
+                        model.EnquiryId
+                });
         }
 
-        string note = model.Note.Trim();
+        string note =
+            model.Note.Trim();
 
-        var activity = new EnquiryActivity
-        {
-            ContactEnquiryId = enquiry.Id,
-            ActivityType = "AdminNote",
-            Title = "Private admin note",
-            Description = note,
-            CreatedAtUtc = DateTime.UtcNow
-        };
+        var activity =
+            new EnquiryActivity
+            {
+                ContactEnquiryId =
+                    enquiry.Id,
 
-        _context.EnquiryActivities.Add(activity);
+                ActivityType =
+                    "AdminNote",
 
-        await _context.SaveChangesAsync();
+                Title =
+                    "Private admin note",
+
+                Description =
+                    note,
+
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
+
+        _context
+            .EnquiryActivities
+            .Add(activity);
+
+        await _context
+            .SaveChangesAsync();
 
         TempData["AdminSuccess"] =
             "The private note was added successfully.";
 
         return RedirectToAction(
             nameof(Details),
-            new { id = enquiry.Id });
+            new
+            {
+                id =
+                    enquiry.Id
+            });
     }
 
     // ==========================================
@@ -311,38 +472,53 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> TogglePriority(int id)
+    public async Task<IActionResult> TogglePriority(
+        int id)
     {
-        var enquiry = await _context.ContactEnquiries
-            .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == id);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
 
         if (enquiry is null)
         {
             return NotFound();
         }
 
-        enquiry.IsPriority = !enquiry.IsPriority;
+        enquiry.IsPriority =
+            !enquiry.IsPriority;
 
-        var activity = new EnquiryActivity
-        {
-            ContactEnquiryId = enquiry.Id,
-            ActivityType = "PriorityChanged",
+        var activity =
+            new EnquiryActivity
+            {
+                ContactEnquiryId =
+                    enquiry.Id,
 
-            Title = enquiry.IsPriority
-                ? "Enquiry marked as priority"
-                : "Priority removed",
+                ActivityType =
+                    "PriorityChanged",
 
-            Description = enquiry.IsPriority
-                ? "This enquiry was marked as a priority."
-                : "This enquiry is no longer marked as a priority.",
+                Title =
+                    enquiry.IsPriority
+                        ? "Enquiry marked as priority"
+                        : "Priority removed",
 
-            CreatedAtUtc = DateTime.UtcNow
-        };
+                Description =
+                    enquiry.IsPriority
+                        ? "This enquiry was marked as a priority."
+                        : "This enquiry is no longer marked as a priority.",
 
-        _context.EnquiryActivities.Add(activity);
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
 
-        await _context.SaveChangesAsync();
+        _context
+            .EnquiryActivities
+            .Add(activity);
+
+        await _context
+            .SaveChangesAsync();
 
         TempData["AdminSuccess"] =
             enquiry.IsPriority
@@ -351,7 +527,236 @@ public class AdminController : Controller
 
         return RedirectToAction(
             nameof(Details),
-            new { id = enquiry.Id });
+            new
+            {
+                id =
+                    enquiry.Id
+            });
+    }
+
+    // ==========================================
+    // ASSIGN ENQUIRY TO CURRENT ADMIN
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AssignToMe(
+        int id)
+    {
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
+
+        if (enquiry is null)
+        {
+            return NotFound();
+        }
+
+        string? currentUserId =
+            _userManager.GetUserId(User);
+
+        if (string.IsNullOrWhiteSpace(
+            currentUserId))
+        {
+            return Forbid();
+        }
+
+        if (enquiry.AssignedToUserId ==
+            currentUserId)
+        {
+            TempData["AdminSuccess"] =
+                "This enquiry is already assigned to you.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
+        }
+
+        IdentityUser? currentUser =
+            await _userManager
+                .GetUserAsync(User);
+
+        string assignedUser =
+            currentUser?.Email ??
+            currentUser?.UserName ??
+            "Current administrator";
+
+        string? previousAssignedUserId =
+            enquiry.AssignedToUserId;
+
+        string? previousAssignedUserName =
+            null;
+
+        if (!string.IsNullOrWhiteSpace(
+            previousAssignedUserId))
+        {
+            IdentityUser? previousUser =
+                await _userManager
+                    .FindByIdAsync(
+                        previousAssignedUserId);
+
+            previousAssignedUserName =
+                previousUser?.Email ??
+                previousUser?.UserName;
+        }
+
+        enquiry.AssignedToUserId =
+            currentUserId;
+
+        enquiry.AssignedAtUtc =
+            DateTime.UtcNow;
+
+        string description;
+
+        if (!string.IsNullOrWhiteSpace(
+            previousAssignedUserName))
+        {
+            description =
+                $"Assignment changed from " +
+                $"{previousAssignedUserName} " +
+                $"to {assignedUser}.";
+        }
+        else
+        {
+            description =
+                $"Enquiry assigned to " +
+                $"{assignedUser}.";
+        }
+
+        var activity =
+            new EnquiryActivity
+            {
+                ContactEnquiryId =
+                    enquiry.Id,
+
+                ActivityType =
+                    "AssignmentChanged",
+
+                Title =
+                    "Enquiry assigned",
+
+                Description =
+                    description,
+
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
+
+        _context
+            .EnquiryActivities
+            .Add(activity);
+
+        await _context
+            .SaveChangesAsync();
+
+        TempData["AdminSuccess"] =
+            "The enquiry was assigned to you successfully.";
+
+        return RedirectToAction(
+            nameof(Details),
+            new
+            {
+                id =
+                    enquiry.Id
+            });
+    }
+
+    // ==========================================
+    // UNASSIGN ENQUIRY
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unassign(
+        int id)
+    {
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
+
+        if (enquiry is null)
+        {
+            return NotFound();
+        }
+
+        if (string.IsNullOrWhiteSpace(
+            enquiry.AssignedToUserId))
+        {
+            TempData["AdminSuccess"] =
+                "This enquiry is already unassigned.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
+        }
+
+        IdentityUser? assignedUser =
+            await _userManager
+                .FindByIdAsync(
+                    enquiry.AssignedToUserId);
+
+        string assignedUserName =
+            assignedUser?.Email ??
+            assignedUser?.UserName ??
+            "administrator";
+
+        enquiry.AssignedToUserId =
+            null;
+
+        enquiry.AssignedAtUtc =
+            null;
+
+        var activity =
+            new EnquiryActivity
+            {
+                ContactEnquiryId =
+                    enquiry.Id,
+
+                ActivityType =
+                    "AssignmentChanged",
+
+                Title =
+                    "Enquiry unassigned",
+
+                Description =
+                    $"Assignment removed from " +
+                    $"{assignedUserName}.",
+
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
+
+        _context
+            .EnquiryActivities
+            .Add(activity);
+
+        await _context
+            .SaveChangesAsync();
+
+        TempData["AdminSuccess"] =
+            "The enquiry is now unassigned.";
+
+        return RedirectToAction(
+            nameof(Details),
+            new
+            {
+                id =
+                    enquiry.Id
+            });
     }
 
     // ==========================================
@@ -359,10 +764,13 @@ public class AdminController : Controller
     // ==========================================
 
     [HttpGet]
-    public async Task<IActionResult> DownloadAttachment(int id)
+    public async Task<IActionResult>
+        DownloadAttachment(
+            int id)
     {
         var attachment =
-            await _context.EnquiryAttachments
+            await _context
+                .EnquiryAttachments
                 .AsNoTracking()
                 .FirstOrDefaultAsync(
                     attachment =>
@@ -373,16 +781,20 @@ public class AdminController : Controller
             return NotFound();
         }
 
-        string uploadDirectory = Path.Combine(
-            _environment.ContentRootPath,
-            "App_Data",
-            "EnquiryUploads");
+        string uploadDirectory =
+            Path.Combine(
+                _environment
+                    .ContentRootPath,
+                "App_Data",
+                "EnquiryUploads");
 
-        string filePath = Path.Combine(
-            uploadDirectory,
-            attachment.StoredFileName);
+        string filePath =
+            Path.Combine(
+                uploadDirectory,
+                attachment.StoredFileName);
 
-        if (!System.IO.File.Exists(filePath))
+        if (!System.IO.File.Exists(
+            filePath))
         {
             _logger.LogWarning(
                 "Attachment file {StoredFileName} could not be found.",
@@ -392,10 +804,12 @@ public class AdminController : Controller
         }
 
         string fullUploadDirectory =
-            Path.GetFullPath(uploadDirectory);
+            Path.GetFullPath(
+                uploadDirectory);
 
         string fullFilePath =
-            Path.GetFullPath(filePath);
+            Path.GetFullPath(
+                filePath);
 
         if (!fullFilePath.StartsWith(
             fullUploadDirectory +
@@ -411,7 +825,8 @@ public class AdminController : Controller
 
         byte[] fileBytes =
             await System.IO.File
-                .ReadAllBytesAsync(fullFilePath);
+                .ReadAllBytesAsync(
+                    fullFilePath);
 
         return File(
             fileBytes,
@@ -424,39 +839,52 @@ public class AdminController : Controller
     // ==========================================
 
     [HttpGet]
-    public async Task<IActionResult> Reply(int id)
+    public async Task<IActionResult> Reply(
+        int id)
     {
-        var enquiry = await _context.ContactEnquiries
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == id);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
 
         if (enquiry is null)
         {
             return NotFound();
         }
 
-        var viewModel = new ReplyEnquiryViewModel
-        {
-            EnquiryId = enquiry.Id,
-            CustomerName = enquiry.FullName,
-            CustomerEmail = enquiry.Email,
-            ServiceRequired = enquiry.ServiceRequired,
+        var viewModel =
+            new ReplyEnquiryViewModel
+            {
+                EnquiryId =
+                    enquiry.Id,
 
-            Subject =
-                $"Regarding your {enquiry.ServiceRequired} enquiry",
+                CustomerName =
+                    enquiry.FullName,
 
-            Message = $"""
-                Hi {enquiry.FullName},
+                CustomerEmail =
+                    enquiry.Email,
 
-                Thank you for contacting Almighty Lift Consultants regarding your {enquiry.ServiceRequired} enquiry.
+                ServiceRequired =
+                    enquiry.ServiceRequired,
 
-                We have reviewed your request and would be happy to assist you.
+                Subject =
+                    $"Regarding your " +
+                    $"{enquiry.ServiceRequired} enquiry",
 
-                Kind regards,
-                Almighty Lift Consultants
-                """
-        };
+                Message = $"""
+                    Hi {enquiry.FullName},
+
+                    Thank you for contacting Almighty Lift Consultants regarding your {enquiry.ServiceRequired} enquiry.
+
+                    We have reviewed your request and would be happy to assist you.
+
+                    Kind regards,
+                    Almighty Lift Consultants
+                    """
+            };
 
         return View(viewModel);
     }
@@ -466,18 +894,25 @@ public class AdminController : Controller
     public async Task<IActionResult> Reply(
         ReplyEnquiryViewModel model)
     {
-        var enquiry = await _context.ContactEnquiries
-            .FirstOrDefaultAsync(
-                enquiry =>
-                    enquiry.Id == model.EnquiryId);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id ==
+                        model.EnquiryId);
 
         if (enquiry is null)
         {
             return NotFound();
         }
 
-        model.CustomerName = enquiry.FullName;
-        model.CustomerEmail = enquiry.Email;
+        model.CustomerName =
+            enquiry.FullName;
+
+        model.CustomerEmail =
+            enquiry.Email;
+
         model.ServiceRequired =
             enquiry.ServiceRequired;
 
@@ -488,60 +923,88 @@ public class AdminController : Controller
 
         try
         {
-            await _emailService.SendAdminReplyAsync(
-                enquiry,
-                model.Subject,
-                model.Message);
+            await _emailService
+                .SendAdminReplyAsync(
+                    enquiry,
+                    model.Subject,
+                    model.Message);
 
             string previousStatus =
                 enquiry.Status;
 
             if (enquiry.Status == "New")
             {
-                enquiry.Status = "Contacted";
+                enquiry.Status =
+                    "Contacted";
             }
 
             var replyActivity =
                 new EnquiryActivity
                 {
-                    ContactEnquiryId = enquiry.Id,
-                    ActivityType = "ReplySent",
-                    Title = "Reply sent to customer",
+                    ContactEnquiryId =
+                        enquiry.Id,
+
+                    ActivityType =
+                        "ReplySent",
+
+                    Title =
+                        "Reply sent to customer",
+
                     Description =
-                        $"Subject: {model.Subject}\n\n{model.Message}",
-                    CreatedAtUtc = DateTime.UtcNow
+                        $"Subject: " +
+                        $"{model.Subject}\n\n" +
+                        $"{model.Message}",
+
+                    CreatedAtUtc =
+                        DateTime.UtcNow
                 };
 
-            _context.EnquiryActivities.Add(
-                replyActivity);
+            _context
+                .EnquiryActivities
+                .Add(replyActivity);
 
-            if (previousStatus != enquiry.Status)
+            if (previousStatus !=
+                enquiry.Status)
             {
                 var statusActivity =
                     new EnquiryActivity
                     {
-                        ContactEnquiryId = enquiry.Id,
-                        ActivityType = "StatusChanged",
+                        ContactEnquiryId =
+                            enquiry.Id,
+
+                        ActivityType =
+                            "StatusChanged",
+
                         Title =
                             "Enquiry status changed",
+
                         Description =
-                            $"{previousStatus} → {enquiry.Status}",
+                            $"{previousStatus} → " +
+                            $"{enquiry.Status}",
+
                         CreatedAtUtc =
                             DateTime.UtcNow
                     };
 
-                _context.EnquiryActivities.Add(
-                    statusActivity);
+                _context
+                    .EnquiryActivities
+                    .Add(statusActivity);
             }
 
-            await _context.SaveChangesAsync();
+            await _context
+                .SaveChangesAsync();
 
             TempData["AdminSuccess"] =
-                $"Your reply was sent successfully to {enquiry.Email}.";
+                $"Your reply was sent successfully to " +
+                $"{enquiry.Email}.";
 
             return RedirectToAction(
                 nameof(Details),
-                new { id = enquiry.Id });
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
         }
         catch (Exception exception)
         {
@@ -552,7 +1015,9 @@ public class AdminController : Controller
 
             ModelState.AddModelError(
                 string.Empty,
-                "The reply could not be sent. Please check the email configuration and try again.");
+                "The reply could not be sent. " +
+                "Please check the email configuration " +
+                "and try again.");
 
             return View(model);
         }
@@ -568,19 +1033,26 @@ public class AdminController : Controller
         int id,
         string status)
     {
-        if (!AllowedStatuses.Contains(status))
+        if (!AllowedStatuses.Contains(
+            status))
         {
             TempData["AdminError"] =
                 "The selected enquiry status is invalid.";
 
             return RedirectToAction(
                 nameof(Details),
-                new { id });
+                new
+                {
+                    id
+                });
         }
 
-        var enquiry = await _context.ContactEnquiries
-            .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == id);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
 
         if (enquiry is null)
         {
@@ -597,31 +1069,51 @@ public class AdminController : Controller
 
             return RedirectToAction(
                 nameof(Details),
-                new { id });
+                new
+                {
+                    id
+                });
         }
 
-        enquiry.Status = status;
+        enquiry.Status =
+            status;
 
-        var activity = new EnquiryActivity
-        {
-            ContactEnquiryId = enquiry.Id,
-            ActivityType = "StatusChanged",
-            Title = "Enquiry status changed",
-            Description =
-                $"{previousStatus} → {status}",
-            CreatedAtUtc = DateTime.UtcNow
-        };
+        var activity =
+            new EnquiryActivity
+            {
+                ContactEnquiryId =
+                    enquiry.Id,
 
-        _context.EnquiryActivities.Add(activity);
+                ActivityType =
+                    "StatusChanged",
 
-        await _context.SaveChangesAsync();
+                Title =
+                    "Enquiry status changed",
+
+                Description =
+                    $"{previousStatus} → " +
+                    $"{status}",
+
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
+
+        _context
+            .EnquiryActivities
+            .Add(activity);
+
+        await _context
+            .SaveChangesAsync();
 
         TempData["AdminSuccess"] =
             "The enquiry status was updated successfully.";
 
         return RedirectToAction(
             nameof(Details),
-            new { id });
+            new
+            {
+                id
+            });
     }
 
     // ==========================================
@@ -630,42 +1122,58 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(
+        int id)
     {
-        var enquiry = await _context.ContactEnquiries
-            .Include(enquiry => enquiry.Attachments)
-            .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == id);
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .Include(
+                    enquiry =>
+                        enquiry.Attachments)
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id == id);
 
         if (enquiry is null)
         {
             return NotFound();
         }
 
-        string uploadDirectory = Path.Combine(
-            _environment.ContentRootPath,
-            "App_Data",
-            "EnquiryUploads");
+        string uploadDirectory =
+            Path.Combine(
+                _environment
+                    .ContentRootPath,
+                "App_Data",
+                "EnquiryUploads");
 
         var attachmentPaths =
             enquiry.Attachments
-                .Select(attachment =>
-                    Path.Combine(
-                        uploadDirectory,
-                        attachment.StoredFileName))
+                .Select(
+                    attachment =>
+                        Path.Combine(
+                            uploadDirectory,
+                            attachment
+                                .StoredFileName))
                 .ToList();
 
-        _context.ContactEnquiries.Remove(enquiry);
+        _context
+            .ContactEnquiries
+            .Remove(enquiry);
 
-        await _context.SaveChangesAsync();
+        await _context
+            .SaveChangesAsync();
 
-        foreach (string path in attachmentPaths)
+        foreach (string path
+                 in attachmentPaths)
         {
             try
             {
-                if (System.IO.File.Exists(path))
+                if (System.IO.File.Exists(
+                    path))
                 {
-                    System.IO.File.Delete(path);
+                    System.IO.File.Delete(
+                        path);
                 }
             }
             catch (Exception exception)
@@ -680,51 +1188,77 @@ public class AdminController : Controller
         TempData["AdminSuccess"] =
             "The enquiry was deleted successfully.";
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(
+            nameof(Index));
     }
 
     // ==========================================
     // SHARED FILTER QUERY
     // ==========================================
 
-    private IQueryable<ContactEnquiry> BuildFilteredQuery(
-        string searchTerm,
-        string statusFilter,
-        bool priorityOnly)
+    private IQueryable<ContactEnquiry>
+        BuildFilteredQuery(
+            string searchTerm,
+            string statusFilter,
+            bool priorityOnly)
     {
         IQueryable<ContactEnquiry> query =
-            _context.ContactEnquiries
+            _context
+                .ContactEnquiries
                 .AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(searchTerm))
+        if (!string.IsNullOrWhiteSpace(
+            searchTerm))
         {
-            query = query.Where(enquiry =>
-                enquiry.FullName.Contains(searchTerm) ||
-                enquiry.Email.Contains(searchTerm) ||
-                enquiry.ServiceRequired.Contains(searchTerm) ||
+            query =
+                query.Where(
+                    enquiry =>
+                        enquiry.FullName
+                            .Contains(
+                                searchTerm) ||
 
-                (enquiry.CompanyName != null &&
-                 enquiry.CompanyName.Contains(searchTerm)) ||
+                        enquiry.Email
+                            .Contains(
+                                searchTerm) ||
 
-                (enquiry.PhoneNumber != null &&
-                 enquiry.PhoneNumber.Contains(searchTerm)) ||
+                        enquiry.ServiceRequired
+                            .Contains(
+                                searchTerm) ||
 
-                (enquiry.ProjectLocation != null &&
-                 enquiry.ProjectLocation.Contains(searchTerm)));
+                        (enquiry.CompanyName != null &&
+                         enquiry.CompanyName
+                             .Contains(
+                                 searchTerm)) ||
+
+                        (enquiry.PhoneNumber != null &&
+                         enquiry.PhoneNumber
+                             .Contains(
+                                 searchTerm)) ||
+
+                        (enquiry.ProjectLocation != null &&
+                         enquiry.ProjectLocation
+                             .Contains(
+                                 searchTerm)));
         }
 
-        if (!string.IsNullOrWhiteSpace(statusFilter) &&
-            AllowedStatuses.Contains(statusFilter))
+        if (!string.IsNullOrWhiteSpace(
+                statusFilter) &&
+            AllowedStatuses.Contains(
+                statusFilter))
         {
-            query = query.Where(
-                enquiry =>
-                    enquiry.Status == statusFilter);
+            query =
+                query.Where(
+                    enquiry =>
+                        enquiry.Status ==
+                        statusFilter);
         }
 
         if (priorityOnly)
         {
-            query = query.Where(
-                enquiry => enquiry.IsPriority);
+            query =
+                query.Where(
+                    enquiry =>
+                        enquiry.IsPriority);
         }
 
         return query;
@@ -734,21 +1268,25 @@ public class AdminController : Controller
     // CSV SAFETY
     // ==========================================
 
-    private static string EscapeCsv(string? value)
+    private static string EscapeCsv(
+        string? value)
     {
-        value ??= string.Empty;
+        value ??=
+            string.Empty;
 
         if (value.StartsWith('=') ||
             value.StartsWith('+') ||
             value.StartsWith('-') ||
             value.StartsWith('@'))
         {
-            value = "'" + value;
+            value =
+                "'" + value;
         }
 
-        value = value.Replace(
-            "\"",
-            "\"\"");
+        value =
+            value.Replace(
+                "\"",
+                "\"\"");
 
         return $"\"{value}\"";
     }

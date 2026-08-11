@@ -47,6 +47,15 @@ public class ContactEnquiry
     public bool IsPriority { get; set; }
 
     // ==========================================
+    // ENQUIRY ASSIGNMENT
+    // ==========================================
+
+    [StringLength(450)]
+    public string? AssignedToUserId { get; set; }
+
+    public DateTime? AssignedAtUtc { get; set; }
+
+    // ==========================================
     // ACTIVITY HISTORY
     // ==========================================
 
