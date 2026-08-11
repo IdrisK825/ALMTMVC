@@ -211,6 +211,86 @@
             </div>
 
             <!-- ==========================================
+                 PRIVATE ADMIN NOTE
+            =========================================== -->
+
+            <section class="admin-note-section">
+
+                <div class="admin-note-heading">
+
+                    <div>
+
+                        <span class="section-label">
+                            Internal Use
+                        </span>
+
+                        <h2>Private Admin Note</h2>
+
+                        <p>
+                            Add an internal note about this enquiry.
+                            The customer will never see this message.
+                        </p>
+
+                    </div>
+
+                    <div class="admin-note-private-badge">
+
+                        <i class="fa-solid fa-lock"
+                           aria-hidden="true"></i>
+
+                        Private
+
+                    </div>
+
+                </div>
+
+                <form asp-controller="Admin"
+                      asp-action="AddNote"
+                      method="post"
+                      class="admin-note-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="EnquiryId"
+                           value="@Model.Id" />
+
+                    <div class="form-group">
+
+                        <label for="Note"
+                               class="form-label">
+                            Note
+                        </label>
+
+                        <textarea id="Note"
+                                  name="Note"
+                                  class="form-control admin-note-textarea"
+                                  rows="5"
+                                  maxlength="2000"
+                                  required
+                                  placeholder="Example: Customer requested a site inspection for Friday morning."></textarea>
+
+                        <small class="admin-note-help">
+                            Maximum 2000 characters.
+                        </small>
+
+                    </div>
+
+                    <button type="submit"
+                            class="admin-note-button">
+
+                        <i class="fa-solid fa-note-sticky"
+                           aria-hidden="true"></i>
+
+                        Add Private Note
+
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- ==========================================
                  CUSTOMER ATTACHMENTS
             =========================================== -->
 
@@ -344,17 +424,19 @@
                         <h2>Enquiry Timeline</h2>
 
                         <p>
-                            Replies, status updates and uploaded files
-                            connected to this enquiry.
+                            Replies, status changes, attachments and
+                            private notes connected to this enquiry.
                         </p>
 
                     </div>
 
                     <span class="admin-timeline-count">
+
                         @Model.Activities.Count
                         @(Model.Activities.Count == 1
                             ? "activity"
                             : "activities")
+
                     </span>
 
                 </div>
@@ -369,8 +451,8 @@
                         <h3>No activity recorded yet</h3>
 
                         <p>
-                            Replies, status changes and attachments will
-                            appear here automatically.
+                            Replies, status changes, attachments and
+                            private notes will appear here automatically.
                         </p>
 
                     </div>
@@ -393,6 +475,9 @@
                                     "AttachmentUploaded" =>
                                         "fa-solid fa-paperclip",
 
+                                    "AdminNote" =>
+                                        "fa-solid fa-note-sticky",
+
                                     _ =>
                                         "fa-solid fa-circle-info"
                                 };
@@ -408,6 +493,9 @@
 
                                     "AttachmentUploaded" =>
                                         "timeline-attachment",
+
+                                    "AdminNote" =>
+                                        "timeline-note",
 
                                     _ =>
                                         "timeline-default"
