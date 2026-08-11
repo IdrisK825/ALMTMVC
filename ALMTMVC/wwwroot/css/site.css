@@ -3987,3 +3987,235 @@ footer {
         font-size: 18px;
     }
 }
+/* =========================================================
+   ADMIN DASHBOARD - ASSIGNMENT FILTERING
+========================================================= */
+
+
+/* =========================================================
+   ASSIGNED / UNASSIGNED SUMMARY CARDS
+========================================================= */
+
+.admin-assigned-summary {
+    position: relative;
+    border-color: rgba(34, 197, 94, 0.3);
+    background: linear-gradient( 135deg, #ffffff 0%, #f0fdf4 100% );
+    overflow: hidden;
+}
+
+    .admin-assigned-summary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: #22c55e;
+    }
+
+    .admin-assigned-summary .admin-summary-icon {
+        background: rgba(34, 197, 94, 0.12);
+        color: #16a34a;
+    }
+
+
+.admin-unassigned-summary {
+    position: relative;
+    border-color: rgba(107, 114, 128, 0.25);
+    background: linear-gradient( 135deg, #ffffff 0%, #f9fafb 100% );
+    overflow: hidden;
+}
+
+    .admin-unassigned-summary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: #6b7280;
+    }
+
+    .admin-unassigned-summary .admin-summary-icon {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+
+/* =========================================================
+   ACTIVE FILTER CONTAINER
+========================================================= */
+
+.admin-active-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* =========================================================
+   ACTIVE ASSIGNMENT FILTER BADGE
+========================================================= */
+
+.admin-assignment-filter-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+    .admin-assignment-filter-active i {
+        color: #2563eb;
+    }
+
+
+/* =========================================================
+   ASSIGNMENT FILTER FIELD
+========================================================= */
+
+.admin-assignment-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .admin-assignment-filter-field > label {
+        color: var(--text-dark);
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .admin-assignment-filter-field select {
+        min-width: 180px;
+        min-height: 46px;
+        padding: 10px 38px 10px 13px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        background-color: var(--white);
+        color: var(--text-dark);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+        .admin-assignment-filter-field select:hover {
+            border-color: #2563eb;
+        }
+
+        .admin-assignment-filter-field select:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+
+/* =========================================================
+   ASSIGNMENT TABLE BADGES
+========================================================= */
+
+.admin-table-assignment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+
+/* ASSIGNED */
+
+.assignment-table-assigned {
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    background: #dcfce7;
+    color: #15803d;
+}
+
+    .assignment-table-assigned i {
+        color: #16a34a;
+    }
+
+
+/* UNASSIGNED */
+
+.assignment-table-unassigned {
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+    .assignment-table-unassigned i {
+        color: #6b7280;
+    }
+
+
+/* =========================================================
+   DASHBOARD ASSIGNMENT HOVER EFFECTS
+========================================================= */
+
+.admin-assigned-summary,
+.admin-unassigned-summary {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+    .admin-assigned-summary:hover,
+    .admin-unassigned-summary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
+    }
+
+
+/* =========================================================
+   ASSIGNMENT DASHBOARD RESPONSIVE
+========================================================= */
+
+@media (max-width: 1050px) {
+
+    .admin-assignment-filter-field {
+        min-width: 180px;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .admin-active-filters {
+        width: 100%;
+        align-items: flex-start;
+    }
+
+    .admin-assignment-filter-field {
+        width: 100%;
+    }
+
+        .admin-assignment-filter-field select {
+            width: 100%;
+            min-width: 0;
+        }
+}
+
+
+@media (max-width: 520px) {
+
+    .admin-assignment-filter-active {
+        padding: 7px 11px;
+        font-size: 11px;
+    }
+
+    .admin-table-assignment {
+        padding: 6px 9px;
+        font-size: 10px;
+    }
+}

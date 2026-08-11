@@ -33,15 +33,32 @@ public class AdminDashboardViewModel
 
     public bool PriorityOnly { get; set; }
 
+    // ==========================================
+    // ASSIGNMENT FILTER
+    // ==========================================
+
+    public string AssignmentFilter { get; set; }
+        = string.Empty;
+
+    public int AssignedToMeEnquiries { get; set; }
+
+    public int UnassignedEnquiries { get; set; }
+
+    // ==========================================
+    // PAGINATION
+    // ==========================================
+
     public int CurrentPage { get; set; } = 1;
 
     public int PageSize { get; set; } = 10;
 
     public int TotalPages { get; set; }
 
-    public bool HasPreviousPage => CurrentPage > 1;
+    public bool HasPreviousPage =>
+        CurrentPage > 1;
 
-    public bool HasNextPage => CurrentPage < TotalPages;
+    public bool HasNextPage =>
+        CurrentPage < TotalPages;
 
     public int FirstItemNumber =>
         FilteredEnquiries == 0
@@ -49,5 +66,7 @@ public class AdminDashboardViewModel
             : ((CurrentPage - 1) * PageSize) + 1;
 
     public int LastItemNumber =>
-        Math.Min(CurrentPage * PageSize, FilteredEnquiries);
+        Math.Min(
+            CurrentPage * PageSize,
+            FilteredEnquiries);
 }

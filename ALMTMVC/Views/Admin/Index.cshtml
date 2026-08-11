@@ -124,20 +124,13 @@
         <article class="admin-summary-card">
 
             <div class="admin-summary-icon">
-
                 <i class="fa-solid fa-inbox"
                    aria-hidden="true"></i>
-
             </div>
 
             <div>
-
                 <span>Total Enquiries</span>
-
-                <strong>
-                    @Model.TotalEnquiries
-                </strong>
-
+                <strong>@Model.TotalEnquiries</strong>
             </div>
 
         </article>
@@ -145,20 +138,13 @@
         <article class="admin-summary-card">
 
             <div class="admin-summary-icon">
-
                 <i class="fa-solid fa-envelope-open-text"
                    aria-hidden="true"></i>
-
             </div>
 
             <div>
-
                 <span>New</span>
-
-                <strong>
-                    @Model.NewEnquiries
-                </strong>
-
+                <strong>@Model.NewEnquiries</strong>
             </div>
 
         </article>
@@ -166,20 +152,13 @@
         <article class="admin-summary-card">
 
             <div class="admin-summary-icon">
-
                 <i class="fa-solid fa-phone"
                    aria-hidden="true"></i>
-
             </div>
 
             <div>
-
                 <span>Contacted</span>
-
-                <strong>
-                    @Model.ContactedEnquiries
-                </strong>
-
+                <strong>@Model.ContactedEnquiries</strong>
             </div>
 
         </article>
@@ -187,43 +166,55 @@
         <article class="admin-summary-card">
 
             <div class="admin-summary-icon">
-
                 <i class="fa-solid fa-circle-check"
                    aria-hidden="true"></i>
-
             </div>
 
             <div>
-
                 <span>Completed</span>
-
-                <strong>
-                    @Model.CompletedEnquiries
-                </strong>
-
+                <strong>@Model.CompletedEnquiries</strong>
             </div>
 
         </article>
-
-        <!-- PRIORITY CARD -->
 
         <article class="admin-summary-card admin-priority-summary">
 
             <div class="admin-summary-icon">
-
                 <i class="fa-solid fa-star"
                    aria-hidden="true"></i>
-
             </div>
 
             <div>
-
                 <span>Priority</span>
+                <strong>@Model.PriorityEnquiries</strong>
+            </div>
 
-                <strong>
-                    @Model.PriorityEnquiries
-                </strong>
+        </article>
 
+        <article class="admin-summary-card admin-assigned-summary">
+
+            <div class="admin-summary-icon">
+                <i class="fa-solid fa-user-check"
+                   aria-hidden="true"></i>
+            </div>
+
+            <div>
+                <span>Assigned to Me</span>
+                <strong>@Model.AssignedToMeEnquiries</strong>
+            </div>
+
+        </article>
+
+        <article class="admin-summary-card admin-unassigned-summary">
+
+            <div class="admin-summary-icon">
+                <i class="fa-solid fa-user-slash"
+                   aria-hidden="true"></i>
+            </div>
+
+            <div>
+                <span>Unassigned</span>
+                <strong>@Model.UnassignedEnquiries</strong>
             </div>
 
         </article>
@@ -258,9 +249,7 @@
 
                 <div class="admin-chart-total">
 
-                    <strong>
-                        @Model.TotalEnquiries
-                    </strong>
+                    <strong>@Model.TotalEnquiries</strong>
 
                     <span>Total</span>
 
@@ -329,13 +318,9 @@
                                 @item.ClassName">
                             </span>
 
-                            <span>
-                                @item.Name
-                            </span>
+                            <span>@item.Name</span>
 
-                            <strong>
-                                @item.Count
-                            </strong>
+                            <strong>@item.Count</strong>
 
                         </div>
 
@@ -391,13 +376,9 @@
 
                     <div class="admin-donut-centre">
 
-                        <strong>
-                            @Model.TotalEnquiries
-                        </strong>
+                        <strong>@Model.TotalEnquiries</strong>
 
-                        <span>
-                            Enquiries
-                        </span>
+                        <span>Enquiries</span>
 
                     </div>
 
@@ -406,57 +387,33 @@
                 <div class="admin-chart-legend">
 
                     <div>
-
-                        <span class="admin-chart-dot chart-new">
-                        </span>
-
+                        <span class="admin-chart-dot chart-new"></span>
                         New
-
                     </div>
 
                     <div>
-
-                        <span class="admin-chart-dot chart-contacted">
-                        </span>
-
+                        <span class="admin-chart-dot chart-contacted"></span>
                         Contacted
-
                     </div>
 
                     <div>
-
-                        <span class="admin-chart-dot chart-quoted">
-                        </span>
-
+                        <span class="admin-chart-dot chart-quoted"></span>
                         Quoted
-
                     </div>
 
                     <div>
-
-                        <span class="admin-chart-dot chart-completed">
-                        </span>
-
+                        <span class="admin-chart-dot chart-completed"></span>
                         Completed
-
                     </div>
 
                     <div>
-
-                        <span class="admin-chart-dot chart-closed">
-                        </span>
-
+                        <span class="admin-chart-dot chart-closed"></span>
                         Closed
-
                     </div>
 
                     <div>
-
-                        <span class="admin-chart-dot chart-spam">
-                        </span>
-
+                        <span class="admin-chart-dot chart-spam"></span>
                         Spam
-
                     </div>
 
                 </div>
@@ -511,22 +468,49 @@
 
                 </div>
 
-                @if (Model.PriorityOnly)
-                {
-                    <span class="admin-priority-filter-active">
+                <div class="admin-active-filters">
 
-                        <i class="fa-solid fa-star"
-                           aria-hidden="true"></i>
+                    @if (Model.PriorityOnly)
+                    {
+                        <span class="admin-priority-filter-active">
 
-                        Priority filter active
+                            <i class="fa-solid fa-star"
+                               aria-hidden="true"></i>
 
-                    </span>
-                }
+                            Priority filter active
+
+                        </span>
+                    }
+
+                    @if (Model.AssignmentFilter == "assigned-to-me")
+                    {
+                        <span class="admin-assignment-filter-active">
+
+                            <i class="fa-solid fa-user-check"
+                               aria-hidden="true"></i>
+
+                            Assigned to me
+
+                        </span>
+                    }
+                    else if (Model.AssignmentFilter == "unassigned")
+                    {
+                        <span class="admin-assignment-filter-active">
+
+                            <i class="fa-solid fa-user-slash"
+                               aria-hidden="true"></i>
+
+                            Unassigned only
+
+                        </span>
+                    }
+
+                </div>
 
             </div>
 
             <!-- ==========================================
-                 SEARCH, FILTER AND EXPORT
+                 SEARCH AND FILTERS
             =========================================== -->
 
             <form asp-controller="Admin"
@@ -606,6 +590,41 @@
 
                 </div>
 
+                <!-- ASSIGNMENT -->
+
+                <div class="admin-assignment-filter-field">
+
+                    <label for="assignmentFilter">
+                        Assignment
+                    </label>
+
+                    <select id="assignmentFilter"
+                            name="assignmentFilter">
+
+                        <option value=""
+                                selected="@(string.IsNullOrWhiteSpace(
+                                                                Model.AssignmentFilter))">
+                            All enquiries
+                        </option>
+
+                        <option value="assigned-to-me"
+                                selected="@(Model.AssignmentFilter ==
+                                                                "assigned-to-me")">
+                            Assigned to me
+                            (@Model.AssignedToMeEnquiries)
+                        </option>
+
+                        <option value="unassigned"
+                                selected="@(Model.AssignmentFilter ==
+                                                                "unassigned")">
+                            Unassigned
+                            (@Model.UnassignedEnquiries)
+                        </option>
+
+                    </select>
+
+                </div>
+
                 <!-- PRIORITY -->
 
                 <div class="admin-priority-filter-field">
@@ -637,7 +656,7 @@
 
                 </div>
 
-                <!-- FILTER ACTIONS -->
+                <!-- ACTIONS -->
 
                 <div class="admin-filter-actions">
 
@@ -656,6 +675,7 @@
                        asp-route-searchTerm="@Model.SearchTerm"
                        asp-route-statusFilter="@Model.StatusFilter"
                        asp-route-priorityOnly="@Model.PriorityOnly"
+                       asp-route-assignmentFilter="@Model.AssignmentFilter"
                        class="admin-export-button">
 
                         <i class="fa-solid fa-file-export"
@@ -667,7 +687,9 @@
 
                     @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) ||
                          !string.IsNullOrWhiteSpace(Model.StatusFilter) ||
-                         Model.PriorityOnly)
+                         Model.PriorityOnly ||
+                         !string.IsNullOrWhiteSpace(
+                             Model.AssignmentFilter))
                     {
                         <a asp-controller="Admin"
                            asp-action="Index"
@@ -699,15 +721,15 @@
 
                 @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) ||
                      !string.IsNullOrWhiteSpace(Model.StatusFilter) ||
-                     Model.PriorityOnly)
+                     Model.PriorityOnly ||
+                     !string.IsNullOrWhiteSpace(
+                         Model.AssignmentFilter))
                 {
-                    <h3>
-                        No matching enquiries
-                    </h3>
+                    <h3>No matching enquiries</h3>
 
                     <p>
-                        Try changing your search term,
-                        selected status or priority filter.
+                        Try changing your search, status,
+                        priority or assignment filter.
                     </p>
 
                     <a asp-controller="Admin"
@@ -720,9 +742,7 @@
                 }
                 else
                 {
-                    <h3>
-                        No enquiries yet
-                    </h3>
+                    <h3>No enquiries yet</h3>
 
                     <p>
                         New contact-form submissions will appear here.
@@ -746,13 +766,10 @@
                         <tr>
 
                             <th>Customer</th>
-
                             <th>Service</th>
-
                             <th>Submitted</th>
-
+                            <th>Assignment</th>
                             <th>Status</th>
-
                             <th>Actions</th>
 
                         </tr>
@@ -766,8 +783,6 @@
                             <tr class="@(enquiry.IsPriority
                                                                 ? "admin-priority-row"
                                                                 : string.Empty)">
-
-                                <!-- CUSTOMER -->
 
                                 <td>
 
@@ -797,15 +812,9 @@
 
                                 </td>
 
-                                <!-- SERVICE -->
-
                                 <td>
-
                                     @enquiry.ServiceRequired
-
                                 </td>
-
-                                <!-- SUBMITTED -->
 
                                 <td>
 
@@ -816,7 +825,37 @@
 
                                 </td>
 
-                                <!-- STATUS -->
+                                <!-- ASSIGNMENT -->
+
+                                <td>
+
+                                    @if (string.IsNullOrWhiteSpace(
+                                        enquiry.AssignedToUserId))
+                                    {
+                                        <span class="admin-table-assignment
+                                            assignment-table-unassigned">
+
+                                            <i class="fa-solid fa-user-slash"
+                                               aria-hidden="true"></i>
+
+                                            Unassigned
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-table-assignment
+                                            assignment-table-assigned">
+
+                                            <i class="fa-solid fa-user-check"
+                                               aria-hidden="true"></i>
+
+                                            Assigned
+
+                                        </span>
+                                    }
+
+                                </td>
 
                                 <td>
 
@@ -828,8 +867,6 @@
                                     </span>
 
                                 </td>
-
-                                <!-- ACTIONS -->
 
                                 <td>
 
@@ -896,6 +933,7 @@
                                asp-route-searchTerm="@Model.SearchTerm"
                                asp-route-statusFilter="@Model.StatusFilter"
                                asp-route-priorityOnly="@Model.PriorityOnly"
+                               asp-route-assignmentFilter="@Model.AssignmentFilter"
                                asp-route-page="@(Model.CurrentPage - 1)"
                                class="admin-page-link">
 
@@ -933,6 +971,7 @@
                                    asp-route-searchTerm="@Model.SearchTerm"
                                    asp-route-statusFilter="@Model.StatusFilter"
                                    asp-route-priorityOnly="@Model.PriorityOnly"
+                                   asp-route-assignmentFilter="@Model.AssignmentFilter"
                                    asp-route-page="@pageNumber"
                                    class="admin-page-number
                                     @(pageNumber == Model.CurrentPage
@@ -962,6 +1001,7 @@
                                asp-route-searchTerm="@Model.SearchTerm"
                                asp-route-statusFilter="@Model.StatusFilter"
                                asp-route-priorityOnly="@Model.PriorityOnly"
+                               asp-route-assignmentFilter="@Model.AssignmentFilter"
                                asp-route-page="@(Model.CurrentPage + 1)"
                                class="admin-page-link">
 

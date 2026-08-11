@@ -25,6 +25,12 @@ public class AdminController : Controller
         "Spam"
     };
 
+    private static readonly string[] AllowedAssignmentFilters =
+    {
+        "assigned-to-me",
+        "unassigned"
+    };
+
     private readonly ApplicationDbContext _context;
     private readonly IEmailService _emailService;
     private readonly ILogger<AdminController> _logger;
@@ -54,6 +60,7 @@ public class AdminController : Controller
         string? searchTerm,
         string? statusFilter,
         bool priorityOnly = false,
+        string? assignmentFilter = null,
         int page = 1)
     {
         searchTerm =
@@ -62,22 +69,41 @@ public class AdminController : Controller
         statusFilter =
             statusFilter?.Trim() ?? string.Empty;
 
-        page = Math.Max(page, 1);
+        assignmentFilter =
+            assignmentFilter?.Trim() ?? string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(
+                assignmentFilter) &&
+            !AllowedAssignmentFilters.Contains(
+                assignmentFilter))
+        {
+            assignmentFilter =
+                string.Empty;
+        }
+
+        page =
+            Math.Max(page, 1);
+
+        string? currentUserId =
+            _userManager.GetUserId(User);
 
         IQueryable<ContactEnquiry> filteredQuery =
             BuildFilteredQuery(
                 searchTerm,
                 statusFilter,
-                priorityOnly);
+                priorityOnly,
+                assignmentFilter,
+                currentUserId);
 
         int filteredCount =
             await filteredQuery.CountAsync();
 
-        int totalPages = Math.Max(
-            1,
-            (int)Math.Ceiling(
-                filteredCount /
-                (double)DefaultPageSize));
+        int totalPages =
+            Math.Max(
+                1,
+                (int)Math.Ceiling(
+                    filteredCount /
+                    (double)DefaultPageSize));
 
         if (page > totalPages)
         {
@@ -98,10 +124,25 @@ public class AdminController : Controller
                 .Take(DefaultPageSize)
                 .ToListAsync();
 
+        int assignedToMeCount = 0;
+
+        if (!string.IsNullOrWhiteSpace(
+            currentUserId))
+        {
+            assignedToMeCount =
+                await _context
+                    .ContactEnquiries
+                    .CountAsync(
+                        enquiry =>
+                            enquiry.AssignedToUserId ==
+                            currentUserId);
+        }
+
         var viewModel =
             new AdminDashboardViewModel
             {
-                Enquiries = enquiries,
+                Enquiries =
+                    enquiries,
 
                 TotalEnquiries =
                     await _context
@@ -163,6 +204,19 @@ public class AdminController : Controller
                             enquiry =>
                                 enquiry.IsPriority),
 
+                AssignedToMeEnquiries =
+                    assignedToMeCount,
+
+                UnassignedEnquiries =
+                    await _context
+                        .ContactEnquiries
+                        .CountAsync(
+                            enquiry =>
+                                enquiry.AssignedToUserId ==
+                                    null ||
+                                enquiry.AssignedToUserId ==
+                                    string.Empty),
+
                 EnquiriesLast7Days =
                     await _context
                         .ContactEnquiries
@@ -183,6 +237,9 @@ public class AdminController : Controller
 
                 PriorityOnly =
                     priorityOnly,
+
+                AssignmentFilter =
+                    assignmentFilter,
 
                 CurrentPage =
                     page,
@@ -205,7 +262,8 @@ public class AdminController : Controller
     public async Task<IActionResult> Export(
         string? searchTerm,
         string? statusFilter,
-        bool priorityOnly = false)
+        bool priorityOnly = false,
+        string? assignmentFilter = null)
     {
         searchTerm =
             searchTerm?.Trim() ?? string.Empty;
@@ -213,11 +271,28 @@ public class AdminController : Controller
         statusFilter =
             statusFilter?.Trim() ?? string.Empty;
 
+        assignmentFilter =
+            assignmentFilter?.Trim() ?? string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(
+                assignmentFilter) &&
+            !AllowedAssignmentFilters.Contains(
+                assignmentFilter))
+        {
+            assignmentFilter =
+                string.Empty;
+        }
+
+        string? currentUserId =
+            _userManager.GetUserId(User);
+
         IQueryable<ContactEnquiry> filteredQuery =
             BuildFilteredQuery(
                 searchTerm,
                 statusFilter,
-                priorityOnly);
+                priorityOnly,
+                assignmentFilter,
+                currentUserId);
 
         var enquiries =
             await filteredQuery
@@ -237,10 +312,34 @@ public class AdminController : Controller
         csv.AppendLine(
             "ID,Full Name,Email,Phone Number,Company," +
             "Service Required,Project Location,Message," +
-            "Consent to Contact,Submitted Date,Status,Priority");
+            "Consent to Contact,Submitted Date,Status," +
+            "Priority,Assignment");
 
         foreach (var enquiry in enquiries)
         {
+            string assignmentText;
+
+            if (string.IsNullOrWhiteSpace(
+                enquiry.AssignedToUserId))
+            {
+                assignmentText =
+                    "Unassigned";
+            }
+            else if (
+                !string.IsNullOrWhiteSpace(
+                    currentUserId) &&
+                enquiry.AssignedToUserId ==
+                    currentUserId)
+            {
+                assignmentText =
+                    "Assigned to me";
+            }
+            else
+            {
+                assignmentText =
+                    "Assigned";
+            }
+
             csv.AppendLine(
                 string.Join(
                     ",",
@@ -286,7 +385,10 @@ public class AdminController : Controller
                     EscapeCsv(
                         enquiry.IsPriority
                             ? "Yes"
-                            : "No")));
+                            : "No"),
+
+                    EscapeCsv(
+                        assignmentText)));
         }
 
         byte[] fileContents =
@@ -363,7 +465,8 @@ public class AdminController : Controller
         }
         else
         {
-            ViewBag.AssignedUserEmail = null;
+            ViewBag.AssignedUserEmail =
+                null;
         }
 
         string? currentUserId =
@@ -1200,12 +1303,18 @@ public class AdminController : Controller
         BuildFilteredQuery(
             string searchTerm,
             string statusFilter,
-            bool priorityOnly)
+            bool priorityOnly,
+            string assignmentFilter,
+            string? currentUserId)
     {
         IQueryable<ContactEnquiry> query =
             _context
                 .ContactEnquiries
                 .AsNoTracking();
+
+        // ==========================================
+        // TEXT SEARCH
+        // ==========================================
 
         if (!string.IsNullOrWhiteSpace(
             searchTerm))
@@ -1241,6 +1350,10 @@ public class AdminController : Controller
                                  searchTerm)));
         }
 
+        // ==========================================
+        // STATUS FILTER
+        // ==========================================
+
         if (!string.IsNullOrWhiteSpace(
                 statusFilter) &&
             AllowedStatuses.Contains(
@@ -1253,12 +1366,53 @@ public class AdminController : Controller
                         statusFilter);
         }
 
+        // ==========================================
+        // PRIORITY FILTER
+        // ==========================================
+
         if (priorityOnly)
         {
             query =
                 query.Where(
                     enquiry =>
                         enquiry.IsPriority);
+        }
+
+        // ==========================================
+        // ASSIGNMENT FILTER
+        // ==========================================
+
+        if (assignmentFilter ==
+            "assigned-to-me")
+        {
+            if (string.IsNullOrWhiteSpace(
+                currentUserId))
+            {
+                query =
+                    query.Where(
+                        enquiry =>
+                            false);
+            }
+            else
+            {
+                query =
+                    query.Where(
+                        enquiry =>
+                            enquiry.AssignedToUserId ==
+                            currentUserId);
+            }
+        }
+        else if (
+            assignmentFilter ==
+            "unassigned")
+        {
+            query =
+                query.Where(
+                    enquiry =>
+                        enquiry.AssignedToUserId ==
+                            null ||
+                        enquiry.AssignedToUserId ==
+                            string.Empty);
         }
 
         return query;
