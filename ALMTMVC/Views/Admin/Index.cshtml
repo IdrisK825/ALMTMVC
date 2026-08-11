@@ -52,22 +52,18 @@
          PAGE HEADER
     =========================================== -->
 
-    <div class="admin-page-header">
+    <div class="admin-header-actions">
 
-        <div>
+        <a asp-controller="AdminUsers"
+           asp-action="Index"
+           class="admin-secondary-button">
 
-            <span class="section-label">
-                Administration
-            </span>
+            <i class="fa-solid fa-users-gear"
+               aria-hidden="true"></i>
 
-            <h1>Enquiry Dashboard</h1>
+            Manage Users
 
-            <p>
-                Review and manage enquiries submitted through the
-                Almighty Lift Consultants website.
-            </p>
-
-        </div>
+        </a>
 
         <form asp-area="Identity"
               asp-page="/Account/Logout"

@@ -1,0 +1,284 @@
+﻿@model ALMTMVC.ViewModels.CreateAdminUserViewModel
+
+@{
+    ViewData["Title"] = "Create Administrator";
+}
+
+<section class="admin-page">
+
+    <!-- ==========================================
+         PAGE HEADER
+    =========================================== -->
+
+    <div class="admin-page-header">
+
+        <div>
+
+            <span class="section-label">
+                User Management
+            </span>
+
+            <h1>Create Administrator</h1>
+
+            <p>
+                Create a new administrator account with access to
+                the enquiry management system.
+            </p>
+
+        </div>
+
+        <a asp-controller="AdminUsers"
+           asp-action="Index"
+           class="admin-secondary-button">
+
+            <i class="fa-solid fa-arrow-left"
+               aria-hidden="true"></i>
+
+            Back to Users
+
+        </a>
+
+    </div>
+
+    <!-- ==========================================
+         CREATE ADMIN FORM
+    =========================================== -->
+
+    <div class="admin-create-user-layout">
+
+        <article class="admin-create-user-card">
+
+            <div class="admin-create-user-heading">
+
+                <div class="admin-create-user-icon">
+
+                    <i class="fa-solid fa-user-plus"
+                       aria-hidden="true"></i>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        Administrator Details
+                    </h2>
+
+                    <p>
+                        The new account will automatically receive
+                        the Admin role.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <form asp-controller="AdminUsers"
+                  asp-action="Create"
+                  method="post"
+                  class="admin-create-user-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary-errors">
+                </div>
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label asp-for="Email"
+                           class="form-label">
+                    </label>
+
+                    <div class="admin-user-input">
+
+                        <i class="fa-solid fa-envelope"
+                           aria-hidden="true"></i>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               autocomplete="email"
+                               placeholder="admin@example.com" />
+
+                    </div>
+
+                    <span asp-validation-for="Email"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label asp-for="Password"
+                           class="form-label">
+                    </label>
+
+                    <div class="admin-user-input">
+
+                        <i class="fa-solid fa-lock"
+                           aria-hidden="true"></i>
+
+                        <input asp-for="Password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="Enter a secure password" />
+
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="form-group">
+
+                    <label asp-for="ConfirmPassword"
+                           class="form-label">
+                    </label>
+
+                    <div class="admin-user-input">
+
+                        <i class="fa-solid fa-shield-halved"
+                           aria-hidden="true"></i>
+
+                        <input asp-for="ConfirmPassword"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="Confirm the password" />
+
+                    </div>
+
+                    <span asp-validation-for="ConfirmPassword"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <!-- ACTIONS -->
+
+                <div class="admin-create-user-actions">
+
+                    <button type="submit"
+                            class="btn admin-create-user-button">
+
+                        <i class="fa-solid fa-user-plus"
+                           aria-hidden="true"></i>
+
+                        Create Administrator
+
+                    </button>
+
+                    <a asp-controller="AdminUsers"
+                       asp-action="Index"
+                       class="admin-secondary-button">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </article>
+
+        <!-- ==========================================
+             SECURITY INFORMATION
+        =========================================== -->
+
+        <aside class="admin-create-user-info">
+
+            <div class="admin-create-user-info-icon">
+
+                <i class="fa-solid fa-shield-halved"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <h2>
+                Administrator Access
+            </h2>
+
+            <p>
+                Administrator accounts have access to customer
+                enquiries and internal administration features.
+            </p>
+
+            <ul>
+
+                <li>
+
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+
+                    View and manage customer enquiries
+
+                </li>
+
+                <li>
+
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+
+                    Reply to customer enquiries
+
+                </li>
+
+                <li>
+
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+
+                    Assign enquiries to administrators
+
+                </li>
+
+                <li>
+
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+
+                    Manage enquiry status and priority
+
+                </li>
+
+                <li>
+
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+
+                    Access the administrator user area
+
+                </li>
+
+            </ul>
+
+            <div class="admin-security-notice">
+
+                <i class="fa-solid fa-circle-info"
+                   aria-hidden="true"></i>
+
+                <p>
+                    Only create administrator accounts for trusted
+                    members of the business.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,376 @@
+﻿@model ALMTMVC.ViewModels.AdminUsersIndexViewModel
+
+@{
+    ViewData["Title"] = "Admin Users";
+}
+
+<section class="admin-page">
+
+    <!-- ==========================================
+         PAGE HEADER
+    =========================================== -->
+
+    <div class="admin-page-header">
+
+        <div>
+
+            <span class="section-label">
+                Administration
+            </span>
+
+            <h1>User Management</h1>
+
+            <p>
+                View registered user accounts, administrator access,
+                email confirmation and lockout status.
+            </p>
+
+        </div>
+
+        <div class="admin-header-actions">
+
+            <a asp-controller="AdminUsers"
+               asp-action="Create"
+               class="btn">
+
+                <i class="fa-solid fa-user-plus"
+                   aria-hidden="true"></i>
+
+                Create Administrator
+
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Index"
+               class="admin-secondary-button">
+
+                <i class="fa-solid fa-arrow-left"
+                   aria-hidden="true"></i>
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         ALERTS
+    =========================================== -->
+    @if (TempData["AdminSuccess"] is string successMessage)
+    {
+        <div class="admin-alert admin-alert-success"
+             role="alert">
+
+            <i class="fa-solid fa-circle-check"
+               aria-hidden="true"></i>
+
+            @successMessage
+
+        </div>
+    }
+
+    @if (TempData["AdminError"] is string errorMessage)
+    {
+        <div class="admin-alert admin-alert-error"
+             role="alert">
+
+            <i class="fa-solid fa-triangle-exclamation"
+               aria-hidden="true"></i>
+
+            @errorMessage
+
+        </div>
+    }
+
+    <!-- ==========================================
+         SUMMARY CARDS
+    =========================================== -->
+
+    <div class="admin-summary-grid">
+
+        <article class="admin-summary-card">
+
+            <div class="admin-summary-icon">
+
+                <i class="fa-solid fa-users"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span>Total Users</span>
+
+                <strong>
+                    @Model.TotalUsers
+                </strong>
+
+            </div>
+
+        </article>
+
+        <article class="admin-summary-card
+            admin-user-admin-summary">
+
+            <div class="admin-summary-icon">
+
+                <i class="fa-solid fa-user-shield"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span>Administrators</span>
+
+                <strong>
+                    @Model.AdminUsers
+                </strong>
+
+            </div>
+
+        </article>
+
+        <article class="admin-summary-card
+            admin-user-locked-summary">
+
+            <div class="admin-summary-icon">
+
+                <i class="fa-solid fa-lock"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span>Locked Accounts</span>
+
+                <strong>
+                    @Model.LockedUsers
+                </strong>
+
+            </div>
+
+        </article>
+
+    </div>
+
+    <!-- ==========================================
+         USERS PANEL
+    =========================================== -->
+
+    <div class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>
+                    Registered Users
+                </h2>
+
+                <p>
+                    @Model.TotalUsers registered
+                    @(Model.TotalUsers == 1
+                        ? "account"
+                        : "accounts").
+                </p>
+
+            </div>
+
+        </div>
+
+        @if (Model.Users.Count == 0)
+        {
+            <div class="admin-empty-state">
+
+                <i class="fa-solid fa-users"
+                   aria-hidden="true"></i>
+
+                <h3>
+                    No users found
+                </h3>
+
+                <p>
+                    Registered user accounts will appear here.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+
+                <table class="data-table admin-data-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>User</th>
+
+                            <th>Role</th>
+
+                            <th>Email Status</th>
+
+                            <th>Account Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+
+                                <!-- USER -->
+
+                                <td>
+
+                                    <div class="admin-user-identity">
+
+                                        <div class="admin-user-avatar">
+
+                                            <i class="fa-solid fa-user"
+                                               aria-hidden="true"></i>
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+
+                                                @(string.IsNullOrWhiteSpace(
+                                                    user.Email)
+                                                    ? user.UserName
+                                                    : user.Email)
+
+                                            </strong>
+
+                                            @if (!string.IsNullOrWhiteSpace(
+                                                user.UserName) &&
+                                                user.UserName != user.Email)
+                                            {
+                                                <span class="admin-table-secondary">
+
+                                                    @user.UserName
+
+                                                </span>
+                                            }
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ROLE -->
+
+                                <td>
+
+                                    @if (user.IsAdmin)
+                                    {
+                                        <span class="admin-user-role-badge
+                                            user-role-admin">
+
+                                            <i class="fa-solid fa-user-shield"
+                                               aria-hidden="true"></i>
+
+                                            Admin
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-user-role-badge
+                                            user-role-standard">
+
+                                            <i class="fa-solid fa-user"
+                                               aria-hidden="true"></i>
+
+                                            User
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- EMAIL STATUS -->
+
+                                <td>
+
+                                    @if (user.EmailConfirmed)
+                                    {
+                                        <span class="admin-user-status-badge
+                                            user-status-confirmed">
+
+                                            <i class="fa-solid fa-circle-check"
+                                               aria-hidden="true"></i>
+
+                                            Confirmed
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-user-status-badge
+                                            user-status-pending">
+
+                                            <i class="fa-solid fa-clock"
+                                               aria-hidden="true"></i>
+
+                                            Not Confirmed
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- ACCOUNT STATUS -->
+
+                                <td>
+
+                                    @if (user.IsLockedOut)
+                                    {
+                                        <span class="admin-user-status-badge
+                                            user-status-locked">
+
+                                            <i class="fa-solid fa-lock"
+                                               aria-hidden="true"></i>
+
+                                            Locked
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-user-status-badge
+                                            user-status-active">
+
+                                            <i class="fa-solid fa-circle-check"
+                                               aria-hidden="true"></i>
+
+                                            Active
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</section>

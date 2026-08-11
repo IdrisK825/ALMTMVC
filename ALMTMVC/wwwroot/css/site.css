@@ -4357,3 +4357,302 @@ footer {
         padding: 12px;
     }
 }
+/* =========================================================
+   ADMIN HEADER ACTIONS
+========================================================= */
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+    .admin-header-actions .admin-logout-form {
+        margin: 0;
+    }
+
+    .admin-header-actions .admin-secondary-button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+@media (max-width: 768px) {
+
+    .admin-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+/* =========================================================
+   ADMIN USER MANAGEMENT
+========================================================= */
+
+.admin-create-user-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.7fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-create-user-card,
+.admin-create-user-info {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
+}
+
+.admin-create-user-card {
+    padding: 28px;
+}
+
+.admin-create-user-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+    .admin-create-user-heading h2 {
+        margin: 0 0 5px;
+    }
+
+    .admin-create-user-heading p {
+        margin: 0;
+        color: var(--text-grey);
+    }
+
+.admin-create-user-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.admin-create-user-form {
+    display: grid;
+    gap: 20px;
+}
+
+.admin-user-input {
+    position: relative;
+}
+
+    .admin-user-input > i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        color: #6b7280;
+        pointer-events: none;
+    }
+
+    .admin-user-input .form-control {
+        padding-left: 44px;
+    }
+
+.admin-create-user-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.admin-create-user-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+
+/* =========================================================
+   ADMIN SECURITY INFORMATION
+========================================================= */
+
+.admin-create-user-info {
+    padding: 26px;
+}
+
+.admin-create-user-info-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: #fffbeb;
+    color: #b7791f;
+    font-size: 20px;
+}
+
+.admin-create-user-info h2 {
+    margin: 0 0 10px;
+}
+
+.admin-create-user-info > p {
+    margin: 0;
+    color: var(--text-grey);
+    line-height: 1.7;
+}
+
+.admin-create-user-info ul {
+    list-style: none;
+    padding: 0;
+    margin: 22px 0;
+    display: grid;
+    gap: 13px;
+}
+
+.admin-create-user-info li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--text-dark);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+    .admin-create-user-info li i {
+        margin-top: 3px;
+        color: #16a34a;
+    }
+
+.admin-security-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    background: #fffbeb;
+}
+
+    .admin-security-notice i {
+        margin-top: 3px;
+        color: #b7791f;
+    }
+
+    .admin-security-notice p {
+        margin: 0;
+        color: #92400e;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+
+/* =========================================================
+   USER MANAGEMENT TABLE
+========================================================= */
+
+.admin-user-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-user-avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.admin-user-identity strong {
+    display: block;
+}
+
+.admin-table-secondary {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-grey);
+    font-size: 11px;
+}
+
+.admin-user-role-badge,
+.admin-user-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.user-role-admin {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.user-role-standard {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.user-status-confirmed,
+.user-status-active {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.user-status-pending {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.user-status-locked {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+
+/* =========================================================
+   RESPONSIVE USER MANAGEMENT
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .admin-create-user-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .admin-create-user-card,
+    .admin-create-user-info {
+        padding: 20px;
+    }
+
+    .admin-create-user-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .admin-create-user-actions .btn,
+        .admin-create-user-actions .admin-secondary-button {
+            width: 100%;
+            justify-content: center;
+        }
+}
