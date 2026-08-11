@@ -20,6 +20,9 @@ public class ApplicationDbContext
     public DbSet<EnquiryActivity> EnquiryActivities =>
         Set<EnquiryActivity>();
 
+    public DbSet<EnquiryAttachment> EnquiryAttachments =>
+        Set<EnquiryAttachment>();
+
     protected override void OnModelCreating(
         ModelBuilder builder)
     {
@@ -30,6 +33,13 @@ public class ApplicationDbContext
             .WithMany(enquiry => enquiry.Activities)
             .HasForeignKey(activity =>
                 activity.ContactEnquiryId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<EnquiryAttachment>()
+            .HasOne(attachment => attachment.ContactEnquiry)
+            .WithMany(enquiry => enquiry.Attachments)
+            .HasForeignKey(attachment =>
+                attachment.ContactEnquiryId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

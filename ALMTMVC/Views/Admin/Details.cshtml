@@ -16,7 +16,6 @@
                aria-hidden="true"></i>
 
             Back to Dashboard
-
         </a>
 
     </div>
@@ -30,7 +29,6 @@
                aria-hidden="true"></i>
 
             @successMessage
-
         </div>
     }
 
@@ -43,7 +41,6 @@
                aria-hidden="true"></i>
 
             @errorMessage
-
         </div>
     }
 
@@ -160,6 +157,10 @@
 
             </div>
 
+            <!-- ==========================================
+                 CUSTOMER MESSAGE
+            =========================================== -->
+
             <div class="admin-message-box">
 
                 <span>Customer Message</span>
@@ -167,6 +168,10 @@
                 <p>@Model.Message</p>
 
             </div>
+
+            <!-- ==========================================
+                 CUSTOMER ACTIONS
+            =========================================== -->
 
             <div class="admin-contact-actions">
 
@@ -179,7 +184,6 @@
                        aria-hidden="true"></i>
 
                     Reply to Customer
-
                 </a>
 
                 <a href="mailto:@Model.Email"
@@ -189,7 +193,6 @@
                        aria-hidden="true"></i>
 
                     Open Email App
-
                 </a>
 
                 @if (!string.IsNullOrWhiteSpace(
@@ -202,11 +205,127 @@
                            aria-hidden="true"></i>
 
                         Call Customer
-
                     </a>
                 }
 
             </div>
+
+            <!-- ==========================================
+                 CUSTOMER ATTACHMENTS
+            =========================================== -->
+
+            <section class="admin-attachments-section">
+
+                <div class="admin-attachments-heading">
+
+                    <div>
+
+                        <span class="section-label">
+                            Customer Files
+                        </span>
+
+                        <h2>Attachments</h2>
+
+                        <p>
+                            Files submitted with this customer enquiry.
+                        </p>
+
+                    </div>
+
+                    <span class="admin-attachment-count">
+                        @Model.Attachments.Count
+                        @(Model.Attachments.Count == 1
+                            ? "file"
+                            : "files")
+                    </span>
+
+                </div>
+
+                @if (Model.Attachments.Count == 0)
+                {
+                    <div class="admin-attachments-empty">
+
+                        <i class="fa-solid fa-paperclip"
+                           aria-hidden="true"></i>
+
+                        <h3>No attachments</h3>
+
+                        <p>
+                            The customer did not include a file with
+                            this enquiry.
+                        </p>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-attachments-list">
+
+                        @foreach (var attachment in Model.Attachments)
+                        {
+                            string fileIcon =
+                                attachment.ContentType switch
+                                {
+                                    "application/pdf" =>
+                                        "fa-solid fa-file-pdf",
+
+                                    "image/jpeg" =>
+                                        "fa-solid fa-file-image",
+
+                                    "image/png" =>
+                                        "fa-solid fa-file-image",
+
+                                    _ =>
+                                        "fa-solid fa-file"
+                                };
+
+                            double fileSizeMb =
+                                attachment.FileSize / 1024d / 1024d;
+
+                            <article class="admin-attachment-card">
+
+                                <div class="admin-attachment-icon">
+
+                                    <i class="@fileIcon"
+                                       aria-hidden="true"></i>
+
+                                </div>
+
+                                <div class="admin-attachment-info">
+
+                                    <strong>
+                                        @attachment.OriginalFileName
+                                    </strong>
+
+                                    <span>
+                                        @fileSizeMb.ToString("0.00") MB
+                                        ·
+                                        @(attachment.UploadedAtUtc
+                                            .ToLocalTime()
+                                            .ToString(
+                                                "dd MMM yyyy HH:mm"))
+                                    </span>
+
+                                </div>
+
+                                <a asp-controller="Admin"
+                                   asp-action="DownloadAttachment"
+                                   asp-route-id="@attachment.Id"
+                                   class="admin-attachment-download">
+
+                                    <i class="fa-solid fa-download"
+                                       aria-hidden="true"></i>
+
+                                    Download
+                                </a>
+
+                            </article>
+                        }
+
+                    </div>
+                }
+
+            </section>
 
             <!-- ==========================================
                  ACTIVITY TIMELINE
@@ -217,6 +336,7 @@
                 <div class="admin-timeline-heading">
 
                     <div>
+
                         <span class="section-label">
                             Activity History
                         </span>
@@ -224,9 +344,10 @@
                         <h2>Enquiry Timeline</h2>
 
                         <p>
-                            Replies and status updates connected to
-                            this enquiry.
+                            Replies, status updates and uploaded files
+                            connected to this enquiry.
                         </p>
+
                     </div>
 
                     <span class="admin-timeline-count">
@@ -248,8 +369,8 @@
                         <h3>No activity recorded yet</h3>
 
                         <p>
-                            Replies and status changes will appear
-                            here automatically.
+                            Replies, status changes and attachments will
+                            appear here automatically.
                         </p>
 
                     </div>
@@ -269,6 +390,9 @@
                                     "StatusChanged" =>
                                         "fa-solid fa-arrows-rotate",
 
+                                    "AttachmentUploaded" =>
+                                        "fa-solid fa-paperclip",
+
                                     _ =>
                                         "fa-solid fa-circle-info"
                                 };
@@ -281,6 +405,9 @@
 
                                     "StatusChanged" =>
                                         "timeline-status",
+
+                                    "AttachmentUploaded" =>
+                                        "timeline-attachment",
 
                                     _ =>
                                         "timeline-default"
@@ -408,7 +535,6 @@
                        aria-hidden="true"></i>
 
                     Update Status
-
                 </button>
 
             </form>
@@ -420,8 +546,8 @@
                 <h3>Delete Enquiry</h3>
 
                 <p>
-                    Deleting an enquiry permanently removes it and
-                    its activity history from the database.
+                    Deleting an enquiry permanently removes it,
+                    its activity history and its attachments.
                 </p>
 
                 <form asp-controller="Admin"
@@ -443,7 +569,6 @@
                            aria-hidden="true"></i>
 
                         Delete Enquiry
-
                     </button>
 
                 </form>

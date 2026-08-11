@@ -113,6 +113,45 @@ namespace ALMTMVC.Migrations
                     b.ToTable("EnquiryActivities");
                 });
 
+            modelBuilder.Entity("ALMTMVC.Models.EnquiryAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContactEnquiryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("UploadedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactEnquiryId");
+
+                    b.ToTable("EnquiryAttachments");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -326,6 +365,17 @@ namespace ALMTMVC.Migrations
                     b.Navigation("ContactEnquiry");
                 });
 
+            modelBuilder.Entity("ALMTMVC.Models.EnquiryAttachment", b =>
+                {
+                    b.HasOne("ALMTMVC.Models.ContactEnquiry", "ContactEnquiry")
+                        .WithMany("Attachments")
+                        .HasForeignKey("ContactEnquiryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ContactEnquiry");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -380,6 +430,8 @@ namespace ALMTMVC.Migrations
             modelBuilder.Entity("ALMTMVC.Models.ContactEnquiry", b =>
                 {
                     b.Navigation("Activities");
+
+                    b.Navigation("Attachments");
                 });
 #pragma warning restore 612, 618
         }

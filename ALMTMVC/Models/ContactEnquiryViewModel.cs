@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace ALMTMVC.Models;
 
@@ -12,7 +13,8 @@ public class ContactEnquiryViewModel
     public string FullName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Please enter your email address.")]
-    [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+    [EmailAddress(
+        ErrorMessage = "Please enter a valid email address.")]
     [StringLength(254)]
     [Display(Name = "Email address")]
     public string Email { get; set; } = string.Empty;
@@ -38,17 +40,28 @@ public class ContactEnquiryViewModel
     [StringLength(
         2000,
         MinimumLength = 10,
-        ErrorMessage = "Your message must contain between 10 and 2000 characters.")]
+        ErrorMessage =
+            "Your message must contain between 10 and 2000 characters.")]
     public string Message { get; set; } = string.Empty;
 
     [Range(
         typeof(bool),
         "true",
         "true",
-        ErrorMessage = "Please confirm that we may contact you.")]
-    [Display(Name = "I agree that Almighty Lift Consultants may contact me about this enquiry.")]
+        ErrorMessage =
+            "Please confirm that we may contact you.")]
+    [Display(
+        Name =
+            "I agree that Almighty Lift Consultants may contact me about this enquiry.")]
     public bool ConsentToContact { get; set; }
 
-    // Hidden field used later as a simple spam trap.
+    // ==========================================
+    // OPTIONAL FILE ATTACHMENT
+    // ==========================================
+
+    [Display(Name = "Attach a file")]
+    public IFormFile? Attachment { get; set; }
+
+    // Hidden field used as a simple spam trap.
     public string? Website { get; set; }
 }

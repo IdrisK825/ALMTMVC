@@ -40,6 +40,17 @@ public class ContactEnquiry
     [StringLength(30)]
     public string Status { get; set; } = "New";
 
+    // ==========================================
+    // ACTIVITY HISTORY
+    // ==========================================
+
     public ICollection<EnquiryActivity> Activities { get; set; }
         = new List<EnquiryActivity>();
+
+    // ==========================================
+    // FILE ATTACHMENTS
+    // ==========================================
+
+    public ICollection<EnquiryAttachment> Attachments { get; set; }
+        = new List<EnquiryAttachment>();
 }

@@ -76,7 +76,6 @@
                 you require.
             </p>
 
-            <!-- Replace with your real business email. -->
             <a href="mailto:info@almightyliftconsultants.co.za">
                 info@almightyliftconsultants.co.za
             </a>
@@ -143,6 +142,7 @@
             <form asp-controller="Home"
                   asp-action="Contact"
                   method="post"
+                  enctype="multipart/form-data"
                   novalidate>
 
                 <div asp-validation-summary="ModelOnly"
@@ -150,14 +150,19 @@
                      role="alert">
                 </div>
 
-                <!-- Honeypot field: real users should never fill this in. -->
+                <!-- Honeypot field -->
                 <div class="honeypot-field"
                      aria-hidden="true">
+
                     <label asp-for="Website"></label>
+
                     <input asp-for="Website"
                            tabindex="-1"
                            autocomplete="off" />
+
                 </div>
+
+                <!-- NAME / EMAIL -->
 
                 <div class="form-row">
 
@@ -199,6 +204,8 @@
 
                 </div>
 
+                <!-- PHONE / COMPANY -->
+
                 <div class="form-row">
 
                     <div class="form-group">
@@ -237,6 +244,8 @@
                     </div>
 
                 </div>
+
+                <!-- SERVICE / LOCATION -->
 
                 <div class="form-row">
 
@@ -309,6 +318,8 @@
 
                 </div>
 
+                <!-- MESSAGE -->
+
                 <div class="form-group">
 
                     <label asp-for="Message"
@@ -328,12 +339,59 @@
 
                 </div>
 
+                <!-- ==========================================
+                     FILE ATTACHMENT
+                =========================================== -->
+
+                <div class="form-group contact-attachment-group">
+
+                    <label asp-for="Attachment"
+                           class="form-label">
+                        Attach a file
+                    </label>
+
+                    <div class="contact-file-upload">
+
+                        <div class="contact-file-icon">
+                            <i class="fa-solid fa-paperclip"
+                               aria-hidden="true"></i>
+                        </div>
+
+                        <div class="contact-file-content">
+
+                            <strong>
+                                Add a photo or document
+                            </strong>
+
+                            <p>
+                                Optional. You can attach a JPG, PNG or PDF
+                                to help us understand your enquiry.
+                            </p>
+
+                            <input asp-for="Attachment"
+                                   type="file"
+                                   class="form-control contact-file-input"
+                                   accept=".jpg,.jpeg,.png,.pdf" />
+
+                        </div>
+
+                    </div>
+
+                    <span asp-validation-for="Attachment"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <!-- CONSENT -->
+
                 <div class="form-group form-consent">
 
                     <input asp-for="ConsentToContact"
                            class="form-check-input" />
 
                     <div>
+
                         <label asp-for="ConsentToContact"
                                class="form-check-label">
                         </label>
@@ -341,6 +399,7 @@
                         <span asp-validation-for="ConsentToContact"
                               class="field-validation-error">
                         </span>
+
                     </div>
 
                 </div>
@@ -358,6 +417,10 @@
             </form>
 
         </div>
+
+        <!-- ==========================================
+             CONTACT SIDEBAR
+        =========================================== -->
 
         <aside class="contact-sidebar reveal reveal-delay-1">
 
@@ -491,6 +554,7 @@
     </div>
 
 </section>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
