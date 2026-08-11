@@ -6,6 +6,7 @@ using ALMTMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ALMTMVC.Controllers;
@@ -478,6 +479,53 @@ public class AdminController : Controller
             enquiry.AssignedToUserId ==
                 currentUserId;
 
+        // ==========================================
+        // ADMIN USERS AVAILABLE FOR ASSIGNMENT
+        // ==========================================
+
+        var adminUsers =
+            await _userManager
+                .GetUsersInRoleAsync(
+                    "Admin");
+
+        var assignmentViewModel =
+            new EnquiryAssignmentViewModel
+            {
+                EnquiryId =
+                    enquiry.Id,
+
+                AssignedToUserId =
+                    enquiry.AssignedToUserId,
+
+                AdminUsers =
+                    adminUsers
+                        .OrderBy(
+                            user =>
+                                user.Email ??
+                                user.UserName)
+                        .Select(
+                            user =>
+                                new SelectListItem
+                                {
+                                    Value =
+                                        user.Id,
+
+                                    Text =
+                                        user.Email ??
+                                        user.UserName ??
+                                        "Administrator",
+
+                                    Selected =
+                                        user.Id ==
+                                        enquiry
+                                            .AssignedToUserId
+                                })
+                        .ToList()
+            };
+
+        ViewBag.AssignmentViewModel =
+            assignmentViewModel;
+
         return View(enquiry);
     }
 
@@ -627,6 +675,181 @@ public class AdminController : Controller
             enquiry.IsPriority
                 ? "The enquiry was marked as priority."
                 : "Priority was removed from the enquiry.";
+
+        return RedirectToAction(
+            nameof(Details),
+            new
+            {
+                id =
+                    enquiry.Id
+            });
+    }
+
+    // ==========================================
+    // ASSIGN ENQUIRY TO SELECTED ADMIN
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AssignUser(
+        int enquiryId,
+        string assignedToUserId)
+    {
+        var enquiry =
+            await _context
+                .ContactEnquiries
+                .FirstOrDefaultAsync(
+                    enquiry =>
+                        enquiry.Id ==
+                        enquiryId);
+
+        if (enquiry is null)
+        {
+            return NotFound();
+        }
+
+        if (string.IsNullOrWhiteSpace(
+            assignedToUserId))
+        {
+            TempData["AdminError"] =
+                "Please select an administrator.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
+        }
+
+        IdentityUser? selectedUser =
+            await _userManager
+                .FindByIdAsync(
+                    assignedToUserId);
+
+        if (selectedUser is null)
+        {
+            TempData["AdminError"] =
+                "The selected administrator could not be found.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
+        }
+
+        bool isAdmin =
+            await _userManager
+                .IsInRoleAsync(
+                    selectedUser,
+                    "Admin");
+
+        if (!isAdmin)
+        {
+            TempData["AdminError"] =
+                "The selected user is not an administrator.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
+        }
+
+        if (enquiry.AssignedToUserId ==
+            selectedUser.Id)
+        {
+            TempData["AdminSuccess"] =
+                "This enquiry is already assigned to that administrator.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new
+                {
+                    id =
+                        enquiry.Id
+                });
+        }
+
+        string selectedUserName =
+            selectedUser.Email ??
+            selectedUser.UserName ??
+            "Administrator";
+
+        string? previousAssignedUserName =
+            null;
+
+        if (!string.IsNullOrWhiteSpace(
+            enquiry.AssignedToUserId))
+        {
+            IdentityUser? previousUser =
+                await _userManager
+                    .FindByIdAsync(
+                        enquiry.AssignedToUserId);
+
+            previousAssignedUserName =
+                previousUser?.Email ??
+                previousUser?.UserName;
+        }
+
+        enquiry.AssignedToUserId =
+            selectedUser.Id;
+
+        enquiry.AssignedAtUtc =
+            DateTime.UtcNow;
+
+        string description;
+
+        if (!string.IsNullOrWhiteSpace(
+            previousAssignedUserName))
+        {
+            description =
+                $"Assignment changed from " +
+                $"{previousAssignedUserName} " +
+                $"to {selectedUserName}.";
+        }
+        else
+        {
+            description =
+                $"Enquiry assigned to " +
+                $"{selectedUserName}.";
+        }
+
+        var activity =
+            new EnquiryActivity
+            {
+                ContactEnquiryId =
+                    enquiry.Id,
+
+                ActivityType =
+                    "AssignmentChanged",
+
+                Title =
+                    "Enquiry assigned",
+
+                Description =
+                    description,
+
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
+
+        _context
+            .EnquiryActivities
+            .Add(activity);
+
+        await _context
+            .SaveChangesAsync();
+
+        TempData["AdminSuccess"] =
+            $"The enquiry was assigned to " +
+            $"{selectedUserName}.";
 
         return RedirectToAction(
             nameof(Details),
@@ -867,9 +1090,8 @@ public class AdminController : Controller
     // ==========================================
 
     [HttpGet]
-    public async Task<IActionResult>
-        DownloadAttachment(
-            int id)
+    public async Task<IActionResult> DownloadAttachment(
+        int id)
     {
         var attachment =
             await _context

@@ -9,6 +9,10 @@
     bool isAssignedToCurrentUser =
         ViewBag.IsAssignedToCurrentUser is bool assigned &&
         assigned;
+
+    var assignmentViewModel =
+        ViewBag.AssignmentViewModel
+            as ALMTMVC.ViewModels.EnquiryAssignmentViewModel;
 }
 
 <section class="admin-page">
@@ -23,6 +27,7 @@
                aria-hidden="true"></i>
 
             Back to Dashboard
+
         </a>
 
     </div>
@@ -36,6 +41,7 @@
                aria-hidden="true"></i>
 
             @successMessage
+
         </div>
     }
 
@@ -48,6 +54,7 @@
                aria-hidden="true"></i>
 
             @errorMessage
+
         </div>
     }
 
@@ -159,7 +166,9 @@
 
                     <span>Service Required</span>
 
-                    <p>@Model.ServiceRequired</p>
+                    <p>
+                        @Model.ServiceRequired
+                    </p>
 
                 </div>
 
@@ -198,7 +207,9 @@
 
                 <span>Customer Message</span>
 
-                <p>@Model.Message</p>
+                <p>
+                    @Model.Message
+                </p>
 
             </div>
 
@@ -260,7 +271,9 @@
                             Internal Use
                         </span>
 
-                        <h2>Private Admin Note</h2>
+                        <h2>
+                            Private Admin Note
+                        </h2>
 
                         <p>
                             Add an internal note about this enquiry.
@@ -340,7 +353,9 @@
                             Customer Files
                         </span>
 
-                        <h2>Attachments</h2>
+                        <h2>
+                            Attachments
+                        </h2>
 
                         <p>
                             Files submitted with this customer enquiry.
@@ -367,7 +382,9 @@
                         <i class="fa-solid fa-paperclip"
                            aria-hidden="true"></i>
 
-                        <h3>No attachments</h3>
+                        <h3>
+                            No attachments
+                        </h3>
 
                         <p>
                             The customer did not include a file with
@@ -422,7 +439,6 @@
 
                                         @fileSizeMb.ToString("0.00") MB
                                         ·
-
                                         @(attachment.UploadedAtUtc
                                             .ToLocalTime()
                                             .ToString(
@@ -466,7 +482,9 @@
                             Activity History
                         </span>
 
-                        <h2>Enquiry Timeline</h2>
+                        <h2>
+                            Enquiry Timeline
+                        </h2>
 
                         <p>
                             Replies, status changes, attachments,
@@ -495,7 +513,9 @@
                         <i class="fa-solid fa-clock-rotate-left"
                            aria-hidden="true"></i>
 
-                        <h3>No activity recorded yet</h3>
+                        <h3>
+                            No activity recorded yet
+                        </h3>
 
                         <p>
                             Replies, status changes, attachments,
@@ -616,7 +636,9 @@
 
         <aside class="admin-management-card">
 
-            <h2>Manage Enquiry</h2>
+            <h2>
+                Manage Enquiry
+            </h2>
 
             <p>
                 Update ownership, priority and status as the enquiry
@@ -652,8 +674,9 @@
 
                 </div>
 
+                <!-- CURRENT ASSIGNMENT -->
                 @if (string.IsNullOrWhiteSpace(
-                    Model.AssignedToUserId))
+                                    Model.AssignedToUserId))
                 {
                     <div class="admin-assignment-status
                         assignment-unassigned">
@@ -675,28 +698,6 @@
                         </div>
 
                     </div>
-
-                    <form asp-controller="Admin"
-                          asp-action="AssignToMe"
-                          method="post">
-
-                        @Html.AntiForgeryToken()
-
-                        <input type="hidden"
-                               name="id"
-                               value="@Model.Id" />
-
-                        <button type="submit"
-                                class="admin-assignment-button">
-
-                            <i class="fa-solid fa-user-plus"
-                               aria-hidden="true"></i>
-
-                            Assign to Me
-
-                        </button>
-
-                    </form>
                 }
                 else
                 {
@@ -741,32 +742,122 @@
                         </div>
 
                     </div>
+                }
 
-                    @if (!isAssignedToCurrentUser)
-                    {
-                        <form asp-controller="Admin"
-                              asp-action="AssignToMe"
-                              method="post">
+                <!-- ==========================================
+                     ASSIGN TO SPECIFIC ADMIN
+                =========================================== -->
+                @if (assignmentViewModel is not null &&
+                                     assignmentViewModel.AdminUsers.Count > 0)
+                {
+                    <form asp-controller="Admin"
+                          asp-action="AssignUser"
+                          method="post"
+                          class="admin-specific-assignment-form">
 
-                            @Html.AntiForgeryToken()
+                        @Html.AntiForgeryToken()
 
-                            <input type="hidden"
-                                   name="id"
-                                   value="@Model.Id" />
+                        <input type="hidden"
+                               name="enquiryId"
+                               value="@Model.Id" />
 
-                            <button type="submit"
-                                    class="admin-assignment-button">
+                        <div class="form-group">
 
-                                <i class="fa-solid fa-user-plus"
-                                   aria-hidden="true"></i>
+                            <label for="assignedToUserId"
+                                   class="form-label">
 
-                                Assign to Me
+                                Assign to administrator
 
-                            </button>
+                            </label>
 
-                        </form>
-                    }
+                            <select id="assignedToUserId"
+                                    name="assignedToUserId"
+                                    class="form-select"
+                                    required>
 
+                                <option value="">
+                                    Select administrator
+                                </option>
+
+                                @foreach (var adminUser
+                                    in assignmentViewModel.AdminUsers)
+                                {
+                                    <option value="@adminUser.Value"
+                                            selected="@adminUser.Selected">
+
+                                        @adminUser.Text
+
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                        <button type="submit"
+                                class="admin-assignment-button">
+
+                            <i class="fa-solid fa-user-check"
+                               aria-hidden="true"></i>
+
+                            @(string.IsNullOrWhiteSpace(
+                                Model.AssignedToUserId)
+                                ? "Assign Administrator"
+                                : "Change Assignment")
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <div class="admin-assignment-empty">
+
+                        <i class="fa-solid fa-circle-info"
+                           aria-hidden="true"></i>
+
+                        <span>
+                            No administrator accounts are available
+                            for assignment.
+                        </span>
+
+                    </div>
+                }
+
+                <!-- ==========================================
+                     QUICK ASSIGN TO CURRENT ADMIN
+                =========================================== -->
+                @if (!isAssignedToCurrentUser)
+                {
+                    <form asp-controller="Admin"
+                          asp-action="AssignToMe"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="admin-assign-me-button">
+
+                            <i class="fa-solid fa-user-plus"
+                               aria-hidden="true"></i>
+
+                            Assign to Me
+
+                        </button>
+
+                    </form>
+                }
+
+                <!-- ==========================================
+                     REMOVE ASSIGNMENT
+                =========================================== -->
+                @if (!string.IsNullOrWhiteSpace(
+                                    Model.AssignedToUserId))
+                {
                     <form asp-controller="Admin"
                           asp-action="Unassign"
                           method="post">
@@ -881,7 +972,9 @@
 
                     <label for="status"
                            class="form-label">
+
                         Enquiry status
+
                     </label>
 
                     <select id="status"
