@@ -3407,3 +3407,143 @@ footer {
         font-size: 23px;
     }
 }
+/* =========================================================
+   ENQUIRY PRIORITY
+========================================================= */
+
+.admin-status-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-priority-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #fff3cd;
+    color: #8a6500;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+    .admin-priority-badge i {
+        color: var(--primary-gold);
+    }
+
+/* =========================================================
+   PRIORITY MANAGEMENT
+========================================================= */
+
+.admin-priority-management {
+    margin-top: 24px;
+}
+
+.admin-priority-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+}
+
+    .admin-priority-heading h3 {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+.admin-priority-management > p {
+    margin-bottom: 20px;
+    color: var(--text-grey);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.admin-priority-star {
+    color: var(--primary-gold);
+    font-size: 24px;
+}
+
+.admin-priority-button {
+    width: 100%;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 18px;
+    border: 2px solid var(--primary-gold);
+    border-radius: 10px;
+    background: var(--primary-gold);
+    color: #111111;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .admin-priority-button:hover {
+        border-color: var(--primary-gold-hover);
+        background: var(--primary-gold-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .admin-priority-button.priority-active {
+        border-color: #dc2626;
+        background: #fff1f2;
+        color: #b91c1c;
+    }
+
+        .admin-priority-button.priority-active:hover {
+            border-color: #b91c1c;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+/* =========================================================
+   PRIORITY TIMELINE ENTRY
+========================================================= */
+
+.timeline-priority .admin-timeline-marker {
+    background: var(--primary-gold);
+    color: #111111;
+}
+
+.timeline-priority .admin-timeline-content {
+    border-left: 4px solid var(--primary-gold);
+    background: #fffdf5;
+}
+
+/* =========================================================
+   PRIORITY RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+    .admin-status-group {
+        justify-content: flex-start;
+    }
+
+    .admin-priority-heading {
+        align-items: center;
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-priority-badge {
+        font-size: 11px;
+        padding: 7px 11px;
+    }
+
+    .admin-priority-heading h3 {
+        font-size: 18px;
+    }
+}

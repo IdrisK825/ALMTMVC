@@ -72,12 +72,32 @@
 
                 </div>
 
-                <span class="status-badge
-                    status-@Model.Status.ToLowerInvariant()">
+                <!-- ==========================================
+                     STATUS / PRIORITY BADGES
+                =========================================== -->
 
-                    @Model.Status
+                <div class="admin-status-group">
 
-                </span>
+                    @if (Model.IsPriority)
+                    {
+                        <span class="admin-priority-badge">
+
+                            <i class="fa-solid fa-star"
+                               aria-hidden="true"></i>
+
+                            Priority
+
+                        </span>
+                    }
+
+                    <span class="status-badge
+                        status-@Model.Status.ToLowerInvariant()">
+
+                        @Model.Status
+
+                    </span>
+
+                </div>
 
             </div>
 
@@ -424,8 +444,9 @@
                         <h2>Enquiry Timeline</h2>
 
                         <p>
-                            Replies, status changes, attachments and
-                            private notes connected to this enquiry.
+                            Replies, status changes, attachments,
+                            private notes and priority updates connected
+                            to this enquiry.
                         </p>
 
                     </div>
@@ -451,8 +472,9 @@
                         <h3>No activity recorded yet</h3>
 
                         <p>
-                            Replies, status changes, attachments and
-                            private notes will appear here automatically.
+                            Replies, status changes, attachments,
+                            private notes and priority updates will
+                            appear here automatically.
                         </p>
 
                     </div>
@@ -478,6 +500,9 @@
                                     "AdminNote" =>
                                         "fa-solid fa-note-sticky",
 
+                                    "PriorityChanged" =>
+                                        "fa-solid fa-star",
+
                                     _ =>
                                         "fa-solid fa-circle-info"
                                 };
@@ -496,6 +521,9 @@
 
                                     "AdminNote" =>
                                         "timeline-note",
+
+                                    "PriorityChanged" =>
+                                        "timeline-priority",
 
                                     _ =>
                                         "timeline-default"
@@ -560,6 +588,79 @@
                 Update the enquiry as it moves through your
                 customer-service process.
             </p>
+
+            <!-- ==========================================
+                 PRIORITY MANAGEMENT
+            =========================================== -->
+
+            <div class="admin-priority-management">
+
+                <div class="admin-priority-heading">
+
+                    <div>
+
+                        <span class="section-label">
+                            Priority
+                        </span>
+
+                        <h3>
+                            @(Model.IsPriority
+                                ? "Priority Enquiry"
+                                : "Normal Enquiry")
+                        </h3>
+
+                    </div>
+
+                    @if (Model.IsPriority)
+                    {
+                        <i class="fa-solid fa-star
+                        admin-priority-star"
+                           aria-hidden="true"></i>
+                    }
+
+                </div>
+
+                <p>
+                    @(Model.IsPriority
+                        ? "This enquiry is currently marked as a priority."
+                        : "Mark this enquiry as a priority if it requires urgent attention.")
+                </p>
+
+                <form asp-controller="Admin"
+                      asp-action="TogglePriority"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <button type="submit"
+                            class="@(Model.IsPriority
+                                                        ? "admin-priority-button priority-active"
+                                                        : "admin-priority-button")">
+
+                        <i class="fa-solid @(Model.IsPriority
+                                                    ? "fa-star-half-stroke"
+                                                    : "fa-star")"
+                           aria-hidden="true"></i>
+
+                        @(Model.IsPriority
+                            ? "Remove Priority"
+                            : "Mark as Priority")
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            <hr class="admin-divider" />
+
+            <!-- ==========================================
+                 STATUS MANAGEMENT
+            =========================================== -->
 
             <form asp-controller="Admin"
                   asp-action="UpdateStatus"
@@ -628,6 +729,10 @@
             </form>
 
             <hr class="admin-divider" />
+
+            <!-- ==========================================
+                 DELETE ENQUIRY
+            =========================================== -->
 
             <div class="admin-danger-zone">
 

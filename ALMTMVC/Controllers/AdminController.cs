@@ -273,6 +273,53 @@ public class AdminController : Controller
     }
 
     // ==========================================
+    // TOGGLE ENQUIRY PRIORITY
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TogglePriority(int id)
+    {
+        var enquiry = await _context.ContactEnquiries
+            .FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+
+        if (enquiry is null)
+        {
+            return NotFound();
+        }
+
+        enquiry.IsPriority = !enquiry.IsPriority;
+
+        var activity = new EnquiryActivity
+        {
+            ContactEnquiryId = enquiry.Id,
+            ActivityType = "PriorityChanged",
+
+            Title = enquiry.IsPriority
+                ? "Enquiry marked as priority"
+                : "Priority removed",
+
+            Description = enquiry.IsPriority
+                ? "This enquiry was marked as a priority."
+                : "This enquiry is no longer marked as a priority.",
+
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        _context.EnquiryActivities.Add(activity);
+
+        await _context.SaveChangesAsync();
+
+        TempData["AdminSuccess"] = enquiry.IsPriority
+            ? "The enquiry was marked as priority."
+            : "Priority was removed from the enquiry.";
+
+        return RedirectToAction(
+            nameof(Details),
+            new { id = enquiry.Id });
+    }
+
+    // ==========================================
     // DOWNLOAD ATTACHMENT
     // ==========================================
 

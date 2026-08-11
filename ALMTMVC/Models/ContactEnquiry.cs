@@ -41,6 +41,12 @@ public class ContactEnquiry
     public string Status { get; set; } = "New";
 
     // ==========================================
+    // PRIORITY
+    // ==========================================
+
+    public bool IsPriority { get; set; }
+
+    // ==========================================
     // ACTIVITY HISTORY
     // ==========================================
 
