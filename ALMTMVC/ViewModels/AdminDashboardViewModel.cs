@@ -21,6 +21,8 @@ public class AdminDashboardViewModel
 
     public int SpamEnquiries { get; set; }
 
+    public int PriorityEnquiries { get; set; }
+
     public int EnquiriesLast7Days { get; set; }
 
     public int FilteredEnquiries { get; set; }
@@ -28,6 +30,8 @@ public class AdminDashboardViewModel
     public string SearchTerm { get; set; } = string.Empty;
 
     public string StatusFilter { get; set; } = string.Empty;
+
+    public bool PriorityOnly { get; set; }
 
     public int CurrentPage { get; set; } = 1;
 

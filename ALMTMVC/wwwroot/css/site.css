@@ -3547,3 +3547,247 @@ footer {
         font-size: 18px;
     }
 }
+/* =========================================================
+   ADMIN DASHBOARD - PRIORITY ENQUIRIES
+========================================================= */
+
+
+/* =========================================================
+   PRIORITY SUMMARY CARD
+========================================================= */
+
+.admin-priority-summary {
+    position: relative;
+    border-color: rgba(244, 180, 0, 0.45);
+    background: linear-gradient( 135deg, #ffffff 0%, #fffaf0 100% );
+    overflow: hidden;
+}
+
+    .admin-priority-summary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--primary-gold);
+    }
+
+    .admin-priority-summary .admin-summary-icon {
+        background: rgba(244, 180, 0, 0.18);
+        color: #c58f00;
+    }
+
+
+/* =========================================================
+   PANEL TITLE / ACTIVE PRIORITY FILTER
+========================================================= */
+
+.admin-panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.admin-priority-filter-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border: 1px solid rgba(244, 180, 0, 0.35);
+    border-radius: 999px;
+    background: #fff8dc;
+    color: #805f00;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+    .admin-priority-filter-active i {
+        color: var(--primary-gold);
+    }
+
+
+/* =========================================================
+   PRIORITY FILTER
+========================================================= */
+
+.admin-priority-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .admin-priority-filter-field > label:first-child {
+        color: var(--text-dark);
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+.admin-priority-checkbox {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .admin-priority-checkbox:hover {
+        border-color: var(--primary-gold);
+        background: #fffdf7;
+    }
+
+    .admin-priority-checkbox input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+.admin-priority-checkbox-box {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border: 2px solid #d1d5db;
+    border-radius: 8px;
+    background: #f9fafb;
+    color: #c5c9d0;
+    transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.admin-priority-checkbox input:checked + .admin-priority-checkbox-box {
+    border-color: var(--primary-gold);
+    background: var(--primary-gold);
+    color: #111111;
+    transform: scale(1.04);
+}
+
+.admin-priority-checkbox input:focus-visible + .admin-priority-checkbox-box {
+    outline: 3px solid rgba(244, 180, 0, 0.30);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   PRIORITY TABLE ROW
+========================================================= */
+
+.admin-priority-row {
+    position: relative;
+    background: #fffdf5;
+}
+
+    .admin-priority-row td:first-child {
+        border-left: 4px solid var(--primary-gold);
+    }
+
+    .admin-priority-row:hover {
+        background: #fff9e6;
+    }
+
+
+/* =========================================================
+   CUSTOMER NAME + PRIORITY BADGE
+========================================================= */
+
+.admin-customer-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+    .admin-customer-name strong {
+        color: var(--text-dark);
+    }
+
+.admin-table-priority-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #fff3cd;
+    color: #805f00;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+    .admin-table-priority-badge i {
+        color: var(--primary-gold);
+        font-size: 9px;
+    }
+
+
+/* =========================================================
+   PRIORITY DASHBOARD RESPONSIVE
+========================================================= */
+
+@media (max-width: 1050px) {
+
+    .admin-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-panel-title {
+        align-items: flex-start;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .admin-panel-title {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-priority-filter-field {
+        width: 100%;
+    }
+
+    .admin-priority-checkbox {
+        width: 100%;
+    }
+
+    .admin-customer-name {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    .admin-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-priority-filter-active {
+        font-size: 11px;
+    }
+
+    .admin-table-priority-badge {
+        padding: 4px 8px;
+        font-size: 9px;
+    }
+}

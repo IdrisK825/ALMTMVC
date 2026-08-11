@@ -49,6 +49,7 @@ public class AdminController : Controller
     public async Task<IActionResult> Index(
         string? searchTerm,
         string? statusFilter,
+        bool priorityOnly = false,
         int page = 1)
     {
         searchTerm = searchTerm?.Trim() ?? string.Empty;
@@ -56,9 +57,13 @@ public class AdminController : Controller
         page = Math.Max(page, 1);
 
         IQueryable<ContactEnquiry> filteredQuery =
-            BuildFilteredQuery(searchTerm, statusFilter);
+            BuildFilteredQuery(
+                searchTerm,
+                statusFilter,
+                priorityOnly);
 
-        int filteredCount = await filteredQuery.CountAsync();
+        int filteredCount =
+            await filteredQuery.CountAsync();
 
         int totalPages = Math.Max(
             1,
@@ -71,7 +76,15 @@ public class AdminController : Controller
         }
 
         var enquiries = await filteredQuery
-            .OrderByDescending(enquiry => enquiry.SubmittedAtUtc)
+
+            // Priority enquiries always appear first.
+            .OrderByDescending(
+                enquiry => enquiry.IsPriority)
+
+            // Within each group, newest appears first.
+            .ThenByDescending(
+                enquiry => enquiry.SubmittedAtUtc)
+
             .Skip((page - 1) * DefaultPageSize)
             .Take(DefaultPageSize)
             .ToListAsync();
@@ -107,14 +120,20 @@ public class AdminController : Controller
                 await _context.ContactEnquiries.CountAsync(
                     enquiry => enquiry.Status == "Spam"),
 
+            PriorityEnquiries =
+                await _context.ContactEnquiries.CountAsync(
+                    enquiry => enquiry.IsPriority),
+
             EnquiriesLast7Days =
                 await _context.ContactEnquiries.CountAsync(
-                    enquiry => enquiry.SubmittedAtUtc >=
+                    enquiry =>
+                        enquiry.SubmittedAtUtc >=
                         DateTime.UtcNow.AddDays(-7)),
 
             FilteredEnquiries = filteredCount,
             SearchTerm = searchTerm,
             StatusFilter = statusFilter,
+            PriorityOnly = priorityOnly,
             CurrentPage = page,
             PageSize = DefaultPageSize,
             TotalPages = totalPages
@@ -130,16 +149,23 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Export(
         string? searchTerm,
-        string? statusFilter)
+        string? statusFilter,
+        bool priorityOnly = false)
     {
         searchTerm = searchTerm?.Trim() ?? string.Empty;
         statusFilter = statusFilter?.Trim() ?? string.Empty;
 
         IQueryable<ContactEnquiry> filteredQuery =
-            BuildFilteredQuery(searchTerm, statusFilter);
+            BuildFilteredQuery(
+                searchTerm,
+                statusFilter,
+                priorityOnly);
 
         var enquiries = await filteredQuery
-            .OrderByDescending(enquiry => enquiry.SubmittedAtUtc)
+            .OrderByDescending(
+                enquiry => enquiry.IsPriority)
+            .ThenByDescending(
+                enquiry => enquiry.SubmittedAtUtc)
             .ToListAsync();
 
         var csv = new StringBuilder();
@@ -149,7 +175,7 @@ public class AdminController : Controller
         csv.AppendLine(
             "ID,Full Name,Email,Phone Number,Company," +
             "Service Required,Project Location,Message," +
-            "Consent to Contact,Submitted Date,Status");
+            "Consent to Contact,Submitted Date,Status,Priority");
 
         foreach (var enquiry in enquiries)
         {
@@ -170,7 +196,11 @@ public class AdminController : Controller
                     enquiry.SubmittedAtUtc
                         .ToLocalTime()
                         .ToString("yyyy-MM-dd HH:mm")),
-                EscapeCsv(enquiry.Status)));
+                EscapeCsv(enquiry.Status),
+                EscapeCsv(
+                    enquiry.IsPriority
+                        ? "Yes"
+                        : "No")));
         }
 
         byte[] fileContents =
@@ -196,7 +226,8 @@ public class AdminController : Controller
             .AsNoTracking()
             .Include(enquiry => enquiry.Activities)
             .Include(enquiry => enquiry.Attachments)
-            .FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+            .FirstOrDefaultAsync(
+                enquiry => enquiry.Id == id);
 
         if (enquiry is null)
         {
@@ -204,7 +235,8 @@ public class AdminController : Controller
         }
 
         enquiry.Activities = enquiry.Activities
-            .OrderByDescending(activity => activity.CreatedAtUtc)
+            .OrderByDescending(
+                activity => activity.CreatedAtUtc)
             .ToList();
 
         enquiry.Attachments = enquiry.Attachments
@@ -226,7 +258,8 @@ public class AdminController : Controller
     {
         var enquiry = await _context.ContactEnquiries
             .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == model.EnquiryId);
+                enquiry =>
+                    enquiry.Id == model.EnquiryId);
 
         if (enquiry is null)
         {
@@ -281,7 +314,8 @@ public class AdminController : Controller
     public async Task<IActionResult> TogglePriority(int id)
     {
         var enquiry = await _context.ContactEnquiries
-            .FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+            .FirstOrDefaultAsync(
+                enquiry => enquiry.Id == id);
 
         if (enquiry is null)
         {
@@ -310,9 +344,10 @@ public class AdminController : Controller
 
         await _context.SaveChangesAsync();
 
-        TempData["AdminSuccess"] = enquiry.IsPriority
-            ? "The enquiry was marked as priority."
-            : "Priority was removed from the enquiry.";
+        TempData["AdminSuccess"] =
+            enquiry.IsPriority
+                ? "The enquiry was marked as priority."
+                : "Priority was removed from the enquiry.";
 
         return RedirectToAction(
             nameof(Details),
@@ -326,10 +361,12 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> DownloadAttachment(int id)
     {
-        var attachment = await _context.EnquiryAttachments
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                attachment => attachment.Id == id);
+        var attachment =
+            await _context.EnquiryAttachments
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    attachment =>
+                        attachment.Id == id);
 
         if (attachment is null)
         {
@@ -361,7 +398,8 @@ public class AdminController : Controller
             Path.GetFullPath(filePath);
 
         if (!fullFilePath.StartsWith(
-            fullUploadDirectory + Path.DirectorySeparatorChar,
+            fullUploadDirectory +
+            Path.DirectorySeparatorChar,
             StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning(
@@ -372,7 +410,8 @@ public class AdminController : Controller
         }
 
         byte[] fileBytes =
-            await System.IO.File.ReadAllBytesAsync(fullFilePath);
+            await System.IO.File
+                .ReadAllBytesAsync(fullFilePath);
 
         return File(
             fileBytes,
@@ -389,7 +428,8 @@ public class AdminController : Controller
     {
         var enquiry = await _context.ContactEnquiries
             .AsNoTracking()
-            .FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+            .FirstOrDefaultAsync(
+                enquiry => enquiry.Id == id);
 
         if (enquiry is null)
         {
@@ -428,7 +468,8 @@ public class AdminController : Controller
     {
         var enquiry = await _context.ContactEnquiries
             .FirstOrDefaultAsync(
-                enquiry => enquiry.Id == model.EnquiryId);
+                enquiry =>
+                    enquiry.Id == model.EnquiryId);
 
         if (enquiry is null)
         {
@@ -437,7 +478,8 @@ public class AdminController : Controller
 
         model.CustomerName = enquiry.FullName;
         model.CustomerEmail = enquiry.Email;
-        model.ServiceRequired = enquiry.ServiceRequired;
+        model.ServiceRequired =
+            enquiry.ServiceRequired;
 
         if (!ModelState.IsValid)
         {
@@ -451,38 +493,45 @@ public class AdminController : Controller
                 model.Subject,
                 model.Message);
 
-            string previousStatus = enquiry.Status;
+            string previousStatus =
+                enquiry.Status;
 
             if (enquiry.Status == "New")
             {
                 enquiry.Status = "Contacted";
             }
 
-            var replyActivity = new EnquiryActivity
-            {
-                ContactEnquiryId = enquiry.Id,
-                ActivityType = "ReplySent",
-                Title = "Reply sent to customer",
-                Description =
-                    $"Subject: {model.Subject}\n\n{model.Message}",
-                CreatedAtUtc = DateTime.UtcNow
-            };
-
-            _context.EnquiryActivities.Add(replyActivity);
-
-            if (previousStatus != enquiry.Status)
-            {
-                var statusActivity = new EnquiryActivity
+            var replyActivity =
+                new EnquiryActivity
                 {
                     ContactEnquiryId = enquiry.Id,
-                    ActivityType = "StatusChanged",
-                    Title = "Enquiry status changed",
+                    ActivityType = "ReplySent",
+                    Title = "Reply sent to customer",
                     Description =
-                        $"{previousStatus} → {enquiry.Status}",
+                        $"Subject: {model.Subject}\n\n{model.Message}",
                     CreatedAtUtc = DateTime.UtcNow
                 };
 
-                _context.EnquiryActivities.Add(statusActivity);
+            _context.EnquiryActivities.Add(
+                replyActivity);
+
+            if (previousStatus != enquiry.Status)
+            {
+                var statusActivity =
+                    new EnquiryActivity
+                    {
+                        ContactEnquiryId = enquiry.Id,
+                        ActivityType = "StatusChanged",
+                        Title =
+                            "Enquiry status changed",
+                        Description =
+                            $"{previousStatus} → {enquiry.Status}",
+                        CreatedAtUtc =
+                            DateTime.UtcNow
+                    };
+
+                _context.EnquiryActivities.Add(
+                    statusActivity);
             }
 
             await _context.SaveChangesAsync();
@@ -530,14 +579,16 @@ public class AdminController : Controller
         }
 
         var enquiry = await _context.ContactEnquiries
-            .FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+            .FirstOrDefaultAsync(
+                enquiry => enquiry.Id == id);
 
         if (enquiry is null)
         {
             return NotFound();
         }
 
-        string previousStatus = enquiry.Status;
+        string previousStatus =
+            enquiry.Status;
 
         if (previousStatus == status)
         {
@@ -556,7 +607,8 @@ public class AdminController : Controller
             ContactEnquiryId = enquiry.Id,
             ActivityType = "StatusChanged",
             Title = "Enquiry status changed",
-            Description = $"{previousStatus} → {status}",
+            Description =
+                $"{previousStatus} → {status}",
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -582,7 +634,8 @@ public class AdminController : Controller
     {
         var enquiry = await _context.ContactEnquiries
             .Include(enquiry => enquiry.Attachments)
-            .FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+            .FirstOrDefaultAsync(
+                enquiry => enquiry.Id == id);
 
         if (enquiry is null)
         {
@@ -594,11 +647,13 @@ public class AdminController : Controller
             "App_Data",
             "EnquiryUploads");
 
-        var attachmentPaths = enquiry.Attachments
-            .Select(attachment => Path.Combine(
-                uploadDirectory,
-                attachment.StoredFileName))
-            .ToList();
+        var attachmentPaths =
+            enquiry.Attachments
+                .Select(attachment =>
+                    Path.Combine(
+                        uploadDirectory,
+                        attachment.StoredFileName))
+                .ToList();
 
         _context.ContactEnquiries.Remove(enquiry);
 
@@ -634,10 +689,12 @@ public class AdminController : Controller
 
     private IQueryable<ContactEnquiry> BuildFilteredQuery(
         string searchTerm,
-        string statusFilter)
+        string statusFilter,
+        bool priorityOnly)
     {
         IQueryable<ContactEnquiry> query =
-            _context.ContactEnquiries.AsNoTracking();
+            _context.ContactEnquiries
+                .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
@@ -645,10 +702,13 @@ public class AdminController : Controller
                 enquiry.FullName.Contains(searchTerm) ||
                 enquiry.Email.Contains(searchTerm) ||
                 enquiry.ServiceRequired.Contains(searchTerm) ||
+
                 (enquiry.CompanyName != null &&
                  enquiry.CompanyName.Contains(searchTerm)) ||
+
                 (enquiry.PhoneNumber != null &&
                  enquiry.PhoneNumber.Contains(searchTerm)) ||
+
                 (enquiry.ProjectLocation != null &&
                  enquiry.ProjectLocation.Contains(searchTerm)));
         }
@@ -657,7 +717,14 @@ public class AdminController : Controller
             AllowedStatuses.Contains(statusFilter))
         {
             query = query.Where(
-                enquiry => enquiry.Status == statusFilter);
+                enquiry =>
+                    enquiry.Status == statusFilter);
+        }
+
+        if (priorityOnly)
+        {
+            query = query.Where(
+                enquiry => enquiry.IsPriority);
         }
 
         return query;
@@ -679,7 +746,9 @@ public class AdminController : Controller
             value = "'" + value;
         }
 
-        value = value.Replace("\"", "\"\"");
+        value = value.Replace(
+            "\"",
+            "\"\"");
 
         return $"\"{value}\"";
     }
