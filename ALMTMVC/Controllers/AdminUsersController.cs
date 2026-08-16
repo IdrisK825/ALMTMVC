@@ -1,4 +1,6 @@
-﻿using ALMTMVC.ViewModels;
+﻿using ALMTMVC.Data;
+using ALMTMVC.Models;
+using ALMTMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -10,11 +12,17 @@ namespace ALMTMVC.Controllers;
 public class AdminUsersController : Controller
 {
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly ApplicationDbContext _context;
+    private readonly ILogger<AdminUsersController> _logger;
 
     public AdminUsersController(
-        UserManager<IdentityUser> userManager)
+        UserManager<IdentityUser> userManager,
+        ApplicationDbContext context,
+        ILogger<AdminUsersController> logger)
     {
         _userManager = userManager;
+        _context = context;
+        _logger = logger;
     }
 
     // ==========================================
@@ -203,6 +211,145 @@ public class AdminUsersController : Controller
     }
 
     // ==========================================
+    // RESET ADMIN PASSWORD
+    // ==========================================
+
+    [HttpGet]
+    public async Task<IActionResult> ResetPassword(
+        string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
+        IdentityUser? user =
+            await _userManager
+                .FindByIdAsync(id);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        bool isAdmin =
+            await _userManager
+                .IsInRoleAsync(
+                    user,
+                    "Admin");
+
+        if (!isAdmin)
+        {
+            TempData["AdminError"] =
+                "Password management is only available for administrator accounts.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+
+        var viewModel =
+            new ResetAdminPasswordViewModel
+            {
+                UserId =
+                    user.Id,
+
+                Email =
+                    user.Email ??
+                    user.UserName ??
+                    "Administrator"
+            };
+
+        return View(viewModel);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(
+        ResetAdminPasswordViewModel model)
+    {
+        if (string.IsNullOrWhiteSpace(
+            model.UserId))
+        {
+            return BadRequest();
+        }
+
+        IdentityUser? user =
+            await _userManager
+                .FindByIdAsync(
+                    model.UserId);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        model.Email =
+            user.Email ??
+            user.UserName ??
+            "Administrator";
+
+        bool isAdmin =
+            await _userManager
+                .IsInRoleAsync(
+                    user,
+                    "Admin");
+
+        if (!isAdmin)
+        {
+            TempData["AdminError"] =
+                "Password management is only available for administrator accounts.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        string resetToken =
+            await _userManager
+                .GeneratePasswordResetTokenAsync(
+                    user);
+
+        IdentityResult resetResult =
+            await _userManager
+                .ResetPasswordAsync(
+                    user,
+                    resetToken,
+                    model.NewPassword);
+
+        if (!resetResult.Succeeded)
+        {
+            foreach (IdentityError error
+                     in resetResult.Errors)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description);
+            }
+
+            return View(model);
+        }
+
+        await _userManager
+            .ResetAccessFailedCountAsync(
+                user);
+
+        string userName =
+            user.Email ??
+            user.UserName ??
+            "Administrator";
+
+        TempData["AdminSuccess"] =
+            $"The password for {userName} was reset successfully.";
+
+        return RedirectToAction(
+            nameof(Index));
+    }
+
+    // ==========================================
     // LOCK USER
     // ==========================================
 
@@ -373,5 +520,187 @@ public class AdminUsersController : Controller
 
         return RedirectToAction(
             nameof(Index));
+    }
+
+    // ==========================================
+    // DELETE USER
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteUser(
+        string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
+        string? currentUserId =
+            _userManager.GetUserId(User);
+
+        // Never allow the current administrator
+        // to delete their own account.
+        if (id == currentUserId)
+        {
+            TempData["AdminError"] =
+                "You cannot delete the account you are currently signed into.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+
+        IdentityUser? user =
+            await _userManager
+                .FindByIdAsync(id);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        bool isAdmin =
+            await _userManager
+                .IsInRoleAsync(
+                    user,
+                    "Admin");
+
+        // ==========================================
+        // PROTECT LAST ADMINISTRATOR
+        // ==========================================
+
+        if (isAdmin)
+        {
+            var adminUsers =
+                await _userManager
+                    .GetUsersInRoleAsync(
+                        "Admin");
+
+            if (adminUsers.Count <= 1)
+            {
+                TempData["AdminError"] =
+                    "The last administrator account cannot be deleted.";
+
+                return RedirectToAction(
+                    nameof(Index));
+            }
+        }
+
+        string userName =
+            user.Email ??
+            user.UserName ??
+            "User";
+
+        await using var transaction =
+            await _context.Database
+                .BeginTransactionAsync();
+
+        try
+        {
+            // ==========================================
+            // REMOVE ENQUIRY ASSIGNMENTS
+            // ==========================================
+
+            var assignedEnquiries =
+                await _context
+                    .ContactEnquiries
+                    .Where(
+                        enquiry =>
+                            enquiry.AssignedToUserId ==
+                            user.Id)
+                    .ToListAsync();
+
+            foreach (ContactEnquiry enquiry
+                     in assignedEnquiries)
+            {
+                enquiry.AssignedToUserId =
+                    null;
+
+                enquiry.AssignedAtUtc =
+                    null;
+
+                var activity =
+                    new EnquiryActivity
+                    {
+                        ContactEnquiryId =
+                            enquiry.Id,
+
+                        ActivityType =
+                            "AssignmentChanged",
+
+                        Title =
+                            "Enquiry unassigned",
+
+                        Description =
+                            $"Assignment removed because administrator account {userName} was deleted.",
+
+                        CreatedAtUtc =
+                            DateTime.UtcNow
+                    };
+
+                _context
+                    .EnquiryActivities
+                    .Add(activity);
+            }
+
+            await _context
+                .SaveChangesAsync();
+
+            // ==========================================
+            // DELETE IDENTITY USER
+            // ==========================================
+
+            IdentityResult deleteResult =
+                await _userManager
+                    .DeleteAsync(user);
+
+            if (!deleteResult.Succeeded)
+            {
+                await transaction
+                    .RollbackAsync();
+
+                string errorMessage =
+                    string.Join(
+                        " ",
+                        deleteResult.Errors
+                            .Select(
+                                error =>
+                                    error.Description));
+
+                TempData["AdminError"] =
+                    string.IsNullOrWhiteSpace(
+                        errorMessage)
+                        ? "The account could not be deleted."
+                        : errorMessage;
+
+                return RedirectToAction(
+                    nameof(Index));
+            }
+
+            await transaction
+                .CommitAsync();
+
+            TempData["AdminSuccess"] =
+                $"{userName} was deleted successfully.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
+        catch (Exception exception)
+        {
+            await transaction
+                .RollbackAsync();
+
+            _logger.LogError(
+                exception,
+                "Failed to delete administrator user {UserId}.",
+                id);
+
+            TempData["AdminError"] =
+                "The account could not be deleted. Please try again.";
+
+            return RedirectToAction(
+                nameof(Index));
+        }
     }
 }

@@ -375,13 +375,30 @@
                                 </td>
 
                                 <!-- ==========================================
-                                     ACTIONS
-                                =========================================== -->
+     ACTIONS
+=========================================== -->
 
                                 <td>
 
                                     <div class="admin-user-actions">
 
+                                        <!-- RESET PASSWORD -->
+                                        @if (user.IsAdmin)
+                                        {
+                                            <a asp-controller="AdminUsers"
+                                               asp-action="ResetPassword"
+                                               asp-route-id="@user.Id"
+                                               class="admin-user-reset-button">
+
+                                                <i class="fa-solid fa-key"
+                                                   aria-hidden="true"></i>
+
+                                                Reset Password
+
+                                            </a>
+                                        }
+
+                                        <!-- CURRENT ACCOUNT / LOCK / UNLOCK -->
                                         @if (user.Id == currentUserId)
                                         {
                                             <span class="admin-current-user-badge">
@@ -393,55 +410,86 @@
 
                                             </span>
                                         }
-                                        else if (user.IsLockedOut)
-                                        {
-                                            <form asp-controller="AdminUsers"
-                                                  asp-action="UnlockUser"
-                                                  method="post">
-
-                                                @Html.AntiForgeryToken()
-
-                                                <input type="hidden"
-                                                       name="id"
-                                                       value="@user.Id" />
-
-                                                <button type="submit"
-                                                        class="admin-user-unlock-button">
-
-                                                    <i class="fa-solid fa-lock-open"
-                                                       aria-hidden="true"></i>
-
-                                                    Unlock
-
-                                                </button>
-
-                                            </form>
-                                        }
                                         else
                                         {
-                                            <form asp-controller="AdminUsers"
-                                                  asp-action="LockUser"
-                                                  method="post"
-                                                  onsubmit="return confirm(
-                                                'Are you sure you want to lock this account?');">
+                                            @if (user.IsLockedOut)
+                                            {
+                                                <form asp-controller="AdminUsers"
+                                                      asp-action="UnlockUser"
+                                                      method="post">
 
-                                                @Html.AntiForgeryToken()
+                                                    @Html.AntiForgeryToken()
 
-                                                <input type="hidden"
-                                                       name="id"
-                                                       value="@user.Id" />
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@user.Id" />
 
-                                                <button type="submit"
-                                                        class="admin-user-lock-button">
+                                                    <button type="submit"
+                                                            class="admin-user-unlock-button">
 
-                                                    <i class="fa-solid fa-lock"
-                                                       aria-hidden="true"></i>
+                                                        <i class="fa-solid fa-lock-open"
+                                                           aria-hidden="true"></i>
 
-                                                    Lock
+                                                        Unlock
 
-                                                </button>
+                                                    </button>
 
-                                            </form>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-controller="AdminUsers"
+                                                      asp-action="LockUser"
+                                                      method="post"
+                                                      onsubmit="return confirm(
+                                                    'Are you sure you want to lock this account?');">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@user.Id" />
+
+                                                    <button type="submit"
+                                                            class="admin-user-lock-button">
+
+                                                        <i class="fa-solid fa-lock"
+                                                           aria-hidden="true"></i>
+
+                                                        Lock
+
+                                                    </button>
+
+                                                </form>
+                                            }
+
+                                            <!-- DELETE ADMINISTRATOR -->
+                                            @if (user.IsAdmin)
+                                            {
+                                                <form asp-controller="AdminUsers"
+                                                      asp-action="DeleteUser"
+                                                      method="post"
+                                                      onsubmit="return confirm(
+                                                    'WARNING: This will permanently delete this administrator account. This action cannot be undone. Are you sure you want to continue?');">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@user.Id" />
+
+                                                    <button type="submit"
+                                                            class="admin-user-delete-button">
+
+                                                        <i class="fa-solid fa-trash-can"
+                                                           aria-hidden="true"></i>
+
+                                                        Delete
+
+                                                    </button>
+
+                                                </form>
+                                            }
                                         }
 
                                     </div>
