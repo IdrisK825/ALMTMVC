@@ -1,0 +1,353 @@
+﻿@model ALMTMVC.ViewModels.GalleryItemFormViewModel
+
+@{
+    ViewData["Title"] = "Add Gallery Item";
+}
+
+<section class="admin-page">
+
+    <div class="admin-page-header">
+
+        <div>
+
+            <span class="section-label">
+                Gallery Management
+            </span>
+
+            <h1>Add Gallery Item</h1>
+
+            <p>
+                Upload a project image and configure how it appears on the public gallery.
+            </p>
+
+        </div>
+
+        <a asp-controller="AdminGallery"
+           asp-action="Index"
+           class="admin-secondary-button">
+
+            <i class="fa-solid fa-arrow-left"
+               aria-hidden="true"></i>
+
+            Back to Gallery
+
+        </a>
+
+    </div>
+
+    <div class="admin-create-user-layout">
+
+        <article class="admin-create-user-card">
+
+            <div class="admin-create-user-heading">
+
+                <div class="admin-create-user-icon">
+
+                    <i class="fa-solid fa-image"
+                       aria-hidden="true"></i>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        Project Details
+                    </h2>
+
+                    <p>
+                        Add information about the project and upload a gallery image.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <form asp-controller="AdminGallery"
+                  asp-action="Create"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="admin-create-user-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary-errors">
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Title"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Example: Passenger Lift Installation" />
+
+                    <span asp-validation-for="Title"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Category"
+                           class="form-label">
+                    </label>
+
+                    <select asp-for="Category"
+                            class="form-select">
+
+                        <option value="">
+                            Select category
+                        </option>
+
+                        <option value="Installation">
+                            Installation
+                        </option>
+
+                        <option value="Modernisation">
+                            Modernisation
+                        </option>
+
+                        <option value="Maintenance">
+                            Maintenance
+                        </option>
+
+                        <option value="Components">
+                            Components
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="Category"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Description"
+                           class="form-label">
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Briefly describe the project."></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Location"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Location"
+                           class="form-control"
+                           placeholder="Example: Durban, KwaZulu-Natal" />
+
+                    <span asp-validation-for="Location"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="ImageFile"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="ImageFile"
+                           class="form-control"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+                    <span asp-validation-for="ImageFile"
+                          class="field-validation-error">
+                    </span>
+
+                    <small class="admin-note-help">
+                        JPG, PNG or WebP. Maximum file size: 5 MB.
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="ImageAltText"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="ImageAltText"
+                           class="form-control"
+                           placeholder="Describe the image for accessibility" />
+
+                    <span asp-validation-for="ImageAltText"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="DisplayOrder"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="DisplayOrder"
+                           class="form-control"
+                           type="number"
+                           min="0"
+                           max="9999" />
+
+                    <span asp-validation-for="DisplayOrder"
+                          class="field-validation-error">
+                    </span>
+
+                    <small class="admin-note-help">
+                        Lower numbers appear first.
+                    </small>
+
+                </div>
+
+                <div class="admin-gallery-options">
+
+                    <label class="admin-gallery-option">
+
+                        <input asp-for="IsPublished" />
+
+                        <span>
+
+                            <strong>
+                                Publish on Gallery
+                            </strong>
+
+                            <small>
+                                Make this item visible on the public website.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                    <label class="admin-gallery-option">
+
+                        <input asp-for="IsFeatured" />
+
+                        <span>
+
+                            <strong>
+                                Featured Project
+                            </strong>
+
+                            <small>
+                                Highlight this project for future featured sections.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <div class="admin-create-user-actions">
+
+                    <button type="submit"
+                            class="btn admin-create-user-button">
+
+                        <i class="fa-solid fa-cloud-arrow-up"
+                           aria-hidden="true"></i>
+
+                        Add Gallery Item
+
+                    </button>
+
+                    <a asp-controller="AdminGallery"
+                       asp-action="Index"
+                       class="admin-secondary-button">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </article>
+
+        <aside class="admin-create-user-info">
+
+            <div class="admin-create-user-info-icon">
+
+                <i class="fa-solid fa-camera"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <h2>
+                Gallery Tips
+            </h2>
+
+            <p>
+                Use clear project photos that show the quality of the lift work.
+            </p>
+
+            <ul>
+
+                <li>
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+                    Use landscape or portrait images with good lighting
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+                    Avoid uploading customer-sensitive information
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+                    Keep titles short and descriptive
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check"
+                       aria-hidden="true"></i>
+                    Use display order to control gallery positioning
+                </li>
+
+            </ul>
+
+            <div class="admin-security-notice">
+
+                <i class="fa-solid fa-circle-info"
+                   aria-hidden="true"></i>
+
+                <p>
+                    Only published gallery items will be shown publicly.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -23,6 +23,9 @@ public class ApplicationDbContext
     public DbSet<EnquiryAttachment> EnquiryAttachments =>
         Set<EnquiryAttachment>();
 
+    public DbSet<GalleryItem> GalleryItems =>
+        Set<GalleryItem>();
+
     protected override void OnModelCreating(
         ModelBuilder builder)
     {

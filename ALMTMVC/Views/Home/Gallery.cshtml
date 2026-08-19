@@ -1,5 +1,302 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IReadOnlyList<ALMTMVC.Models.GalleryItem>
+
 @{
+    ViewData["Title"] = "Gallery";
+}
+
+<section class="gallery-page">
+
+    <!-- ==========================================
+         HERO
+    =========================================== -->
+
+    <section class="gallery-hero">
+
+        <div class="container">
+
+            <div class="gallery-hero-content">
+
+                <span class="section-label">
+                    Our Work
+                </span>
+
+                <h1>
+                    Lift Projects & Installations
+                </h1>
+
+                <p>
+                    Explore selected work completed by Almighty Lift
+                    Consultants across installations, upgrades,
+                    maintenance and lift systems.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ==========================================
+         GALLERY CONTENT
+    =========================================== -->
+
+    <section class="gallery-section">
+
+        <div class="container">
+
+            <!-- ==========================================
+                 FILTERS
+            =========================================== -->
+
+            <div class="gallery-filter-bar">
+
+                <button type="button"
+                        class="gallery-filter-button active"
+                        data-filter="all">
+
+                    All Projects
+
+                </button>
+
+                <button type="button"
+                        class="gallery-filter-button"
+                        data-filter="installation">
+
+                    Installations
+
+                </button>
+
+                <button type="button"
+                        class="gallery-filter-button"
+                        data-filter="modernisation">
+
+                    Modernisations
+
+                </button>
+
+                <button type="button"
+                        class="gallery-filter-button"
+                        data-filter="maintenance">
+
+                    Maintenance
+
+                </button>
+
+                <button type="button"
+                        class="gallery-filter-button"
+                        data-filter="components">
+
+                    Components
+
+                </button>
+
+            </div>
+
+            <!-- ==========================================
+                 EMPTY STATE
+            =========================================== -->
+            @if (Model.Count == 0)
+            {
+                <div class="gallery-empty-state">
+
+                    <i class="fa-solid fa-images"
+                       aria-hidden="true"></i>
+
+                    <h2>
+                        No gallery projects yet
+                    </h2>
+
+                    <p>
+                        New project images will appear here once they
+                        are added through Gallery Management.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <!-- ==========================================
+                     GALLERY GRID
+                =========================================== -->
+
+                <div class="gallery-grid">
+
+                    @foreach (var item in Model)
+                    {
+                        string categoryClass =
+                            item.Category
+                                .Trim()
+                                .ToLowerInvariant();
+
+                        <article class="gallery-card"
+                                 data-category="@categoryClass">
+
+                            <img src="@item.ImagePath"
+                                 alt="@(string.IsNullOrWhiteSpace(
+                                                                 item.ImageAltText)
+                                                                 ? item.Title
+                                                                 : item.ImageAltText)"
+                                 class="gallery-image"
+                                 loading="lazy" />
+
+                            @if (item.IsFeatured)
+                            {
+                                <span class="gallery-featured-badge">
+
+                                    <i class="fa-solid fa-star"
+                                       aria-hidden="true"></i>
+
+                                    Featured
+
+                                </span>
+                            }
+
+                            <div class="gallery-card-overlay">
+
+                                <span>
+                                    @item.Category
+                                </span>
+
+                                <h2>
+                                    @item.Title
+                                </h2>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    item.Description))
+                                {
+                                    <p>
+                                        @item.Description
+                                    </p>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    item.Location))
+                                {
+                                    <div class="gallery-location">
+
+                                        <i class="fa-solid fa-location-dot"
+                                           aria-hidden="true"></i>
+
+                                        @item.Location
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- ==========================================
+         CTA
+    =========================================== -->
+
+    <section class="gallery-cta">
+
+        <div class="container">
+
+            <div class="gallery-cta-card">
+
+                <div>
+
+                    <span class="section-label">
+                        Need Lift Assistance?
+                    </span>
+
+                    <h2>
+                        Discuss Your Next Project With Us
+                    </h2>
+
+                    <p>
+                        Contact Almighty Lift Consultants for installation,
+                        maintenance, repairs or modernisation assistance.
+                    </p>
+
+                </div>
+
+                <a asp-controller="Home"
+                   asp-action="Contact"
+                   class="btn">
+
+                    Contact Us
+
+                    <i class="fa-solid fa-arrow-right"
+                       aria-hidden="true"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</section>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                const filterButtons =
+                    document.querySelectorAll(
+                        ".gallery-filter-button");
+
+                const galleryCards =
+                    document.querySelectorAll(
+                        ".gallery-card");
+
+                filterButtons.forEach(
+                    button => {
+
+                        button.addEventListener(
+                            "click",
+                            function() {
+
+                                const filter =
+                                    this.dataset.filter;
+
+                                filterButtons.forEach(
+                                    item => {
+                                        item.classList.remove(
+                                            "active");
+                                    });
+
+                                this.classList.add(
+                                    "active");
+
+                                galleryCards.forEach(
+                                    card => {
+
+                                        const category =
+                                            card.dataset.category;
+
+                                        if (
+                                            filter === "all" ||
+                                            category === filter) {
+                                            card.classList.remove(
+                                                "gallery-card-hidden");
+                                        }
+                                        else {
+                                            card.classList.add(
+                                                "gallery-card-hidden");
+                                        }
+
+                                    });
+
+                            });
+
+                    });
+
+            });
+    </script>
 }

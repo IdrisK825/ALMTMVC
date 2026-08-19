@@ -1,0 +1,345 @@
+﻿@model IReadOnlyList<ALMTMVC.Models.GalleryItem>
+
+@{
+    ViewData["Title"] = "Gallery Management";
+}
+
+<section class="admin-page">
+
+    <div class="admin-page-header">
+
+        <div>
+
+            <span class="section-label">
+                Administration
+            </span>
+
+            <h1>Gallery Management</h1>
+
+            <p>
+                Manage the projects and images displayed on the public gallery page.
+            </p>
+
+        </div>
+
+        <div class="admin-header-actions">
+
+            <a asp-controller="AdminGallery"
+               asp-action="Create"
+               class="btn">
+
+                <i class="fa-solid fa-plus"
+                   aria-hidden="true"></i>
+
+                Add Gallery Item
+
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Index"
+               class="admin-secondary-button">
+
+                <i class="fa-solid fa-arrow-left"
+                   aria-hidden="true"></i>
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["AdminSuccess"] is string successMessage)
+    {
+        <div class="admin-alert admin-alert-success"
+             role="alert">
+
+            <i class="fa-solid fa-circle-check"
+               aria-hidden="true"></i>
+
+            @successMessage
+
+        </div>
+    }
+
+    @if (TempData["AdminError"] is string errorMessage)
+    {
+        <div class="admin-alert admin-alert-error"
+             role="alert">
+
+            <i class="fa-solid fa-triangle-exclamation"
+               aria-hidden="true"></i>
+
+            @errorMessage
+
+        </div>
+    }
+
+    <div class="admin-summary-grid">
+
+        <article class="admin-summary-card">
+
+            <div class="admin-summary-icon">
+
+                <i class="fa-solid fa-images"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span>Total Items</span>
+
+                <strong>
+                    @Model.Count
+                </strong>
+
+            </div>
+
+        </article>
+
+        <article class="admin-summary-card">
+
+            <div class="admin-summary-icon">
+
+                <i class="fa-solid fa-eye"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span>Published</span>
+
+                <strong>
+                    @Model.Count(item => item.IsPublished)
+                </strong>
+
+            </div>
+
+        </article>
+
+        <article class="admin-summary-card">
+
+            <div class="admin-summary-icon">
+
+                <i class="fa-solid fa-star"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span>Featured</span>
+
+                <strong>
+                    @Model.Count(item => item.IsFeatured)
+                </strong>
+
+            </div>
+
+        </article>
+
+    </div>
+
+    <div class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>
+                    Gallery Items
+                </h2>
+
+                <p>
+                    Manage gallery content, visibility and display order.
+                </p>
+
+            </div>
+
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="admin-empty-state">
+
+                <i class="fa-solid fa-image"
+                   aria-hidden="true"></i>
+
+                <h3>
+                    No gallery items yet
+                </h3>
+
+                <p>
+                    Add your first project image to begin building the gallery.
+                </p>
+
+                <a asp-controller="AdminGallery"
+                   asp-action="Create"
+                   class="btn">
+
+                    Add Gallery Item
+
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+
+                <table class="data-table admin-data-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Image</th>
+
+                            <th>Project</th>
+
+                            <th>Category</th>
+
+                            <th>Display Order</th>
+
+                            <th>Visibility</th>
+
+                            <th>Featured</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <div class="admin-gallery-thumbnail">
+
+                                        <img src="@item.ImagePath"
+                                             alt="@(string.IsNullOrWhiteSpace(
+                                                                                         item.ImageAltText)
+                                                                                         ? item.Title
+                                                                                         : item.ImageAltText)" />
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        @item.Title
+                                    </strong>
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                        item.Location))
+                                    {
+                                        <span class="admin-table-secondary">
+
+                                            <i class="fa-solid fa-location-dot"
+                                               aria-hidden="true"></i>
+
+                                            @item.Location
+
+                                        </span>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                        item.Description))
+                                    {
+                                        <span class="admin-table-secondary">
+
+                                            @item.Description
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <span class="admin-gallery-category-badge">
+
+                                        @item.Category
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    @item.DisplayOrder
+
+                                </td>
+
+                                <td>
+
+                                    @if (item.IsPublished)
+                                    {
+                                        <span class="admin-user-status-badge
+                                            user-status-active">
+
+                                            <i class="fa-solid fa-eye"
+                                               aria-hidden="true"></i>
+
+                                            Published
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-user-status-badge
+                                            user-status-pending">
+
+                                            <i class="fa-solid fa-eye-slash"
+                                               aria-hidden="true"></i>
+
+                                            Hidden
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (item.IsFeatured)
+                                    {
+                                        <span class="admin-gallery-featured-badge">
+
+                                            <i class="fa-solid fa-star"
+                                               aria-hidden="true"></i>
+
+                                            Featured
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-table-secondary">
+                                            No
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</section>
