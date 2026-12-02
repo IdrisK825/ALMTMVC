@@ -1,134 +1,198 @@
 ﻿@{
+    string currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
     string currentAction =
-        ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool isAdmin =
+        User.Identity?.IsAuthenticated == true &&
+        User.IsInRole("Admin");
+
+    bool IsActive(string action)
+    {
+        return currentController == "Home" &&
+               currentAction == action;
+    }
+
+    bool isContactActive =
+        IsActive("Contact") || IsActive("ContactSuccess");
 }
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | Almighty Lift Consultants</title>
-
-    <meta name="description"
-          content="@ViewData["Description"]" />
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
-
-    <!-- Main stylesheet -->
-    <link rel="stylesheet"
-          href="~/css/site.css"
-          asp-append-version="true" />
-
+    <meta name="description" content="@ViewData["Description"]" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-
 <body>
+<header class="site-header">
 
-    <!-- ==========================================
-         NAVIGATION
-    =========================================== -->
+    <nav class="navbar" aria-label="Main navigation">
 
-    <header class="site-header">
+        <!-- COMPANY BRANDING -->
 
-        <nav class="navbar">
+        
+<!-- COMPANY BRANDING -->
 
-            <a asp-controller="Home"
-               asp-action="Index"
-               class="logo"
-               aria-label="Almighty Lift Consultants home">
+<a asp-area=""
+   asp-controller="Home"
+   asp-action="Index"
+   class="logo"
+   aria-label="Almighty Lift Consultants home">
 
-                ALMT
-                <span>Lift Consultants</span>
+    <img src="~/images/almighty-logo.png"
+         asp-append-version="true"
+         class="company-logo"
+         alt="Almighty Lift Consultants (Pty) Ltd" />
 
-            </a>
+</a>
 
-            <button class="menu-toggle"
-                    type="button"
-                    aria-label="Open navigation menu"
-                    aria-expanded="false">
 
-                ☰
+        <!-- MOBILE MENU BUTTON -->
 
-            </button>
+        <button class="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-controls="main-navigation"
+                aria-expanded="false">
 
-            <div class="menu">
+            <i class="fa-solid fa-bars"
+               aria-hidden="true"></i>
 
-                <ul>
+        </button>
 
-                    <li>
-                        <a asp-controller="Home"
-                           asp-action="Index"
-                           class="@(currentAction == "Index" ? "active" : "")">
-                            HOME
-                        </a>
-                    </li>
+        <!-- NAVIGATION LINKS -->
 
-                    <li>
-                        <a asp-controller="Home"
-                           asp-action="About"
-                           class="@(currentAction == "About" ? "active" : "")">
-                            ABOUT
-                        </a>
-                    </li>
+        <div class="menu" id="main-navigation">
 
-                    <li>
-                        <a asp-controller="Home"
-                           asp-action="Services"
-                           class="@(currentAction == "Services" ? "active" : "")">
-                            SERVICES
-                        </a>
-                    </li>
+            <ul>
 
-                    <li>
-                        <a asp-controller="Home"
-                           asp-action="Projects"
-                           class="@(currentAction == "Projects" ? "active" : "")">
-                            PROJECTS
-                        </a>
-                    </li>
+                <li>
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Index"
+                       class="@(IsActive("Index") ? "active" : "")">
+                        Home
+                    </a>
+                </li>
 
-                    <li>
-                        <a asp-controller="Home"
-                           asp-action="Gallery"
-                           class="@(currentAction == "Gallery" ? "active" : "")">
-                            GALLERY
-                        </a>
-                    </li>
+                <li>
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="About"
+                       class="@(IsActive("About") ? "active" : "")">
+                        About
+                    </a>
+                </li>
 
-                    <li>
-                        <a asp-controller="Home"
-                           asp-action="Contact"
-                           class="@(currentAction == "Contact" ||
-                                                               currentAction == "ContactSuccess"
-                                                                   ? "active"
-                                                                   : "")">
-                            CONTACT
-                        </a>
-                    </li>
+                <li>
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Services"
+                       class="@(IsActive("Services") ? "active" : "")">
+                        Services
+                    </a>
+                </li>
 
-                </ul>
+                <li>
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Projects"
+                       class="@(IsActive("Projects") ? "active" : "")">
+                        Projects
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Gallery"
+                       class="@(IsActive("Gallery") ? "active" : "")">
+                        Gallery
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Contact"
+                       class="@(isContactActive ? "active" : "")">
+                        Contact
+                    </a>
+                </li>
+
+            </ul>
+
+            <!-- NAVIGATION ACTIONS -->
+
+            <div class="nav-actions">
+
+                @if (isAdmin)
+                {
+                    <a asp-area=""
+                       asp-controller="Admin"
+                       asp-action="Index"
+                       class="admin-nav-link">
+
+                        <i class="fa-solid fa-lock"
+                           aria-hidden="true"></i>
+
+                        Dashboard
+
+                    </a>
+
+                    <form asp-area="Identity"
+                          asp-page="/Account/Logout"
+                          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                          method="post"
+                          class="admin-nav-logout-form">
+
+                        <button type="submit"
+                                class="admin-nav-logout">
+
+                            <i class="fa-solid fa-right-from-bracket"
+                               aria-hidden="true"></i>
+
+                            Sign Out
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Contact"
+                       class="nav-quote-button">
+
+                        Request a Quote
+
+                        <i class="fa-solid fa-arrow-right"
+                           aria-hidden="true"></i>
+
+                    </a>
+                }
 
             </div>
 
-            <partial name="_LoginPartial" />
+        </div>
 
-        </nav>
+    </nav>
 
-    </header>
-
-    <!-- ==========================================
-         PAGE CONTENT
-    =========================================== -->
+</header>
 
     <main>
         @RenderBody()
     </main>
 
+   
     <!-- ==========================================
          FOOTER
     =========================================== -->
@@ -137,9 +201,22 @@
 
         <div class="footer-container">
 
+            <!-- COMPANY BRANDING -->
+
             <div class="footer-column">
 
-                <h2 class="footer-logo">ALMT</h2>
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index"
+                   class="footer-brand"
+                   aria-label="Almighty Lift Consultants home">
+
+                    <img src="~/images/almighty-logo.png"
+                         asp-append-version="true"
+                         class="footer-company-logo"
+                         alt="Almighty Lift Consultants (Pty) Ltd" />
+
+                </a>
 
                 <p>
                     Professional lift installation, maintenance,
@@ -149,6 +226,8 @@
 
             </div>
 
+            <!-- QUICK LINKS -->
+
             <div class="footer-column">
 
                 <h3>Quick Links</h3>
@@ -156,42 +235,48 @@
                 <ul>
 
                     <li>
-                        <a asp-controller="Home"
+                        <a asp-area=""
+                           asp-controller="Home"
                            asp-action="Index">
                             Home
                         </a>
                     </li>
 
                     <li>
-                        <a asp-controller="Home"
+                        <a asp-area=""
+                           asp-controller="Home"
                            asp-action="About">
                             About
                         </a>
                     </li>
 
                     <li>
-                        <a asp-controller="Home"
+                        <a asp-area=""
+                           asp-controller="Home"
                            asp-action="Services">
                             Services
                         </a>
                     </li>
 
                     <li>
-                        <a asp-controller="Home"
+                        <a asp-area=""
+                           asp-controller="Home"
                            asp-action="Projects">
                             Projects
                         </a>
                     </li>
 
                     <li>
-                        <a asp-controller="Home"
+                        <a asp-area=""
+                           asp-controller="Home"
                            asp-action="Gallery">
                             Gallery
                         </a>
                     </li>
 
                     <li>
-                        <a asp-controller="Home"
+                        <a asp-area=""
+                           asp-controller="Home"
                            asp-action="Contact">
                             Contact
                         </a>
@@ -200,6 +285,8 @@
                 </ul>
 
             </div>
+
+            <!-- OUR SERVICES -->
 
             <div class="footer-column">
 
@@ -217,16 +304,21 @@
 
         </div>
 
+        <!-- COPYRIGHT -->
+
         <div class="footer-bottom">
 
             <p>
-                &copy; @DateTime.Now.Year Almighty Lift Consultants.
+                &copy; @DateTime.Now.Year
+                Almighty Lift Consultants (Pty) Ltd.
                 All Rights Reserved.
             </p>
 
         </div>
 
     </footer>
+
+    <!-- WEBSITE SCRIPTS -->
 
     <script src="~/js/site.js"
             asp-append-version="true"></script>

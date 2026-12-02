@@ -1,198 +1,87 @@
 ﻿@{
     ViewData["Title"] = "About Us";
-    ViewData["Description"] =
-        "Learn more about Almighty Lift Consultants and our commitment to safe, reliable and professional lift solutions.";
+    ViewData["Description"] = "Learn more about Almighty Lift Consultants and our commitment to safe, reliable and professional lift solutions.";
 }
 
-<!-- ==========================================
-     PAGE BANNER
-========================================== -->
-
-<section class="page-banner">
-
-    <h1>About Almighty Lift Consultants</h1>
-
-    <p>
-        Delivering dependable lift solutions through technical expertise,
-        professional service and a strong commitment to safety.
-    </p>
-
-</section>
-
-<!-- ==========================================
-     WHO WE ARE
-========================================== -->
-
-<section class="about-section">
-
-    <div class="about-grid">
-
-        <div class="about-content reveal">
-
-            <span class="section-label">Who we are</span>
-
-            <h2>Professional Lift Solutions Built on Trust</h2>
-
-            <p>
-                Almighty Lift Consultants is a South African company
-                providing professional lift installation, maintenance,
-                repairs, modernisation, inspections and technical
-                consulting services.
-            </p>
-
-            <p>
-                We support residential, commercial and industrial
-                properties with solutions designed to improve safety,
-                reliability and long-term lift performance.
-            </p>
-
-            <p>
-                Our approach is based on clear communication, quality
-                workmanship and building lasting relationships with
-                clients.
-            </p>
-
-            <a asp-controller="Home"
-               asp-action="Contact"
-               class="btn">
-                Speak to Our Team
-            </a>
-
+<div class="alc-about">
+    <section class="page-banner alc-about-banner">
+        <div>
+            <span class="alc-eyebrow">About our company</span>
+            <h1>Built on Expertise. Driven by Safety.</h1>
+            <p>Professional lift solutions for residential, commercial and industrial properties across South Africa.</p>
         </div>
+    </section>
 
-        <div class="about-image reveal reveal-delay-1">
-
-            <img src="~/images/website-home-page.jpg"
-                 asp-append-version="true"
-                 alt="Modern lift installation" />
-
+    <section class="alc-about-intro alc-about-container">
+        <div>
+            <span class="alc-eyebrow">Who we are</span>
+            <h2>Your Partner in Lift Solutions</h2>
+            <p>Almighty Lift Consultants (Pty) Ltd is a South African company providing lift installation, maintenance, repairs, modernisation, inspections and technical consulting services.</p>
+            <p>We work with clients to understand their building requirements and recommend practical solutions that support safety, reliability and long-term equipment performance.</p>
+            <p>Our approach is founded on technical expertise, quality workmanship, clear communication and lasting client relationships.</p>
+            <a asp-area="" asp-controller="Home" asp-action="Contact" class="btn">Speak to Our Team <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
+        <div class="alc-about-photo">
+            <img src="~/images/website-home-page.jpg" asp-append-version="true" alt="Stainless steel lift car interior" loading="lazy" />
+        </div>
+    </section>
 
-    </div>
+    <section class="alc-about-foundation">
+        <div class="alc-about-container">
+            <div class="alc-about-heading">
+                <span class="alc-eyebrow">Our foundation</span>
+                <h2>Mission, Vision and Values</h2>
+                <p>The principles that guide our work and client relationships.</p>
+            </div>
+            <div class="alc-about-values">
+                <article>
+                    <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+                    <h3>Our Mission</h3>
+                    <p>To provide dependable lift services that prioritise safety, quality workmanship, technical excellence and customer satisfaction.</p>
+                </article>
+                <article>
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    <h3>Our Vision</h3>
+                    <p>To become a trusted South African lift consultancy known for professional service, reliable solutions and lasting client partnerships.</p>
+                </article>
+                <article>
+                    <i class="fa-solid fa-handshake" aria-hidden="true"></i>
+                    <h3>Our Core Values</h3>
+                    <ul>
+                        <li>Safety first</li>
+                        <li>Integrity</li>
+                        <li>Professionalism</li>
+                        <li>Customer commitment</li>
+                        <li>Quality workmanship</li>
+                        <li>Continuous improvement</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
 
-</section>
-
-<!-- ==========================================
-     MISSION, VISION AND VALUES
-========================================== -->
-
-<section class="about-values">
-
-    <div class="section-heading">
-
-        <span class="section-label">Our foundation</span>
-
-        <h2>Mission, Vision and Core Values</h2>
-
-        <p>
-            Our work is guided by a commitment to safety, reliability,
-            integrity and professional service.
-        </p>
-
-    </div>
-
-    <div class="about-values-grid">
-
-        <article class="about-value-card">
-
-            <span class="about-card-number">01</span>
-
-            <h3>Our Mission</h3>
-
-            <p>
-                To provide dependable lift services that prioritise safety,
-                quality workmanship, technical excellence and customer
-                satisfaction.
-            </p>
-
-        </article>
-
-        <article class="about-value-card">
-
-            <span class="about-card-number">02</span>
-
-            <h3>Our Vision</h3>
-
-            <p>
-                To become a trusted South African lift consultancy known
-                for professional service, reliable solutions and lasting
-                client partnerships.
-            </p>
-
-        </article>
-
-        <article class="about-value-card">
-
-            <span class="about-card-number">03</span>
-
-            <h3>Our Core Values</h3>
-
-            <ul>
-                <li>Safety first</li>
-                <li>Integrity</li>
-                <li>Professionalism</li>
-                <li>Customer commitment</li>
-                <li>Quality workmanship</li>
-                <li>Continuous improvement</li>
+    <section class="alc-about-approach">
+        <div class="alc-about-container">
+            <div class="alc-about-heading">
+                <span class="alc-eyebrow">Our approach</span>
+                <h2>Safety, Reliability and Long-Term Performance</h2>
+                <p>We combine careful planning, technical knowledge and professional support to recommend solutions suited to each building.</p>
+            </div>
+            <ul class="alc-about-checklist">
+                @foreach (var item in new[] { "Safety-conscious project delivery", "Clear and professional communication", "Preventative maintenance planning", "Modernisation and upgrade guidance", "Responsive technical support", "Long-term client relationships" })
+                {
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>@item</span></li>
+                }
             </ul>
-
-        </article>
-
-    </div>
-
-</section>
-
-<!-- ==========================================
-     WHY OUR APPROACH MATTERS
-========================================== -->
-
-<section class="about-approach">
-
-    <div class="about-approach-content reveal">
-
-        <span class="section-label">Our approach</span>
-
-        <h2>Focused on Safety, Reliability and Long-Term Performance</h2>
-
-        <p>
-            Every lift project requires careful planning, technical
-            knowledge and dependable after-service support. We work
-            closely with clients to understand their requirements and
-            recommend practical solutions suited to their buildings.
-        </p>
-
-        <div class="about-checklist">
-
-            <div>Safety-conscious project delivery</div>
-            <div>Clear and professional communication</div>
-            <div>Preventative maintenance planning</div>
-            <div>Modernisation and upgrade guidance</div>
-            <div>Responsive technical support</div>
-            <div>Long-term client relationships</div>
-
         </div>
+    </section>
 
-    </div>
-
-</section>
-
-<!-- ==========================================
-     CALL TO ACTION
-========================================== -->
-
-<section class="cta reveal">
-
-    <h2>Looking for a Reliable Lift Partner?</h2>
-
-    <p>
-        Contact Almighty Lift Consultants to discuss your lift
-        installation, maintenance, repair or modernisation requirements.
-    </p>
-
-    <a asp-controller="Home"
-       asp-action="Contact"
-       class="btn">
-        Contact Us
-    </a>
-
-</section>
+    <section class="alc-about-cta">
+        <div class="alc-about-container alc-about-heading">
+            <span class="alc-eyebrow">Work with us</span>
+            <h2>Looking for a Reliable Lift Partner?</h2>
+            <p>Discuss your lift installation, maintenance, repair, modernisation or consulting requirements with our team.</p>
+            <a asp-area="" asp-controller="Home" asp-action="Contact" class="btn">Contact Us <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </section>
+</div>

@@ -6,42 +6,68 @@
 
 <!-- ==========================================
      HERO
-========================================== -->
+=========================================== -->
 
-<section class="hero">
+<section class="hero home-hero">
 
-    <div class="hero-text">
+    <!-- Decorative animated elements -->
+    <div class="hero-motion"
+         aria-hidden="true">
 
-        <h4>Welcome to Almighty Lift Consultants</h4>
+        <span class="hero-line hero-line-one"></span>
+        <span class="hero-line hero-line-two"></span>
+        <span class="hero-line hero-line-three"></span>
 
-        <h1>
+    </div>
+
+    <div class="hero-text home-hero-content">
+
+        <h4 class="hero-animate hero-animate-1">
+            Welcome to Almighty Lift Consultants
+        </h4>
+
+        <h1 class="hero-animate hero-animate-2">
             Engineering Reliable<br />
-            Lift Solutions
+            <span>Lift Solutions</span>
         </h1>
 
-        <p>
-            From lift installation and preventative maintenance to
-            modernisation, repairs and technical consulting, Almighty
-            Lift Consultants delivers safe, dependable and cost-effective
-            vertical transportation solutions for commercial, industrial
-            and residential buildings throughout South Africa.
+        <p class="hero-animate hero-animate-3">
+            Professional lift installation, maintenance, repairs, modernisation
+            and technical consulting for commercial, industrial and residential
+            buildings across South Africa.
         </p>
 
-        <div class="hero-buttons">
+        <div class="hero-buttons hero-animate hero-animate-4">
 
             <a asp-controller="Home"
                asp-action="Contact"
-               class="btn">
+               class="btn home-primary-button">
+
                 Request a Quote
+
+                <i class="fa-solid fa-arrow-right"
+                   aria-hidden="true"></i>
+
             </a>
 
             <a asp-controller="Home"
                asp-action="Services"
                class="btn-secondary">
+
                 Explore Services
+
             </a>
 
         </div>
+
+    </div>
+
+    <div class="hero-scroll-indicator"
+         aria-hidden="true">
+
+        <span>Explore</span>
+
+        <i class="fa-solid fa-chevron-down"></i>
 
     </div>
 
@@ -49,57 +75,105 @@
 
 <!-- ==========================================
      COMPANY STATISTICS
-========================================== -->
+=========================================== -->
 
-<section class="stats">
+<section class="stats home-stats">
 
-    <div class="stat">
-        <h2>10+</h2>
+    <div class="stat reveal-item">
+
+        <h2>
+            <span class="stat-number"
+                  data-target="10">10</span><span>+</span>
+        </h2>
+
         <p>Years of Experience</p>
+
     </div>
 
-    <div class="stat">
-        <h2>500+</h2>
+    <div class="stat reveal-item">
+
+        <h2>
+            <span class="stat-number"
+                  data-target="500">500</span><span>+</span>
+        </h2>
+
         <p>Projects Completed</p>
+
     </div>
 
-    <div class="stat">
-        <h2>24/7</h2>
+    <div class="stat reveal-item">
+
+        <h2>
+            24/7
+        </h2>
+
         <p>Emergency Support</p>
+
     </div>
 
-    <div class="stat">
-        <h2>100%</h2>
+    <div class="stat reveal-item">
+
+        <h2>
+            <span class="stat-number"
+                  data-target="100">100</span><span>%</span>
+        </h2>
+
         <p>Commitment to Safety</p>
+
     </div>
 
 </section>
 
 <!-- ==========================================
      WHY CHOOSE US
-========================================== -->
+=========================================== -->
+
+<section class="hp-services" aria-labelledby="hp-services-title">
+    <div class="hp-heading"><span class="section-label">Our expertise</span><h2 id="hp-services-title">Comprehensive lift services</h2><p>Support throughout the lifecycle of your lift equipment.</p></div>
+    <div class="hp-service-grid">
+        <article class="hp-service"><i class="fa-solid fa-elevator" aria-hidden="true"></i><h3>Lift Installation</h3><p>New lift solutions for commercial, industrial and residential buildings.</p></article>
+        <article class="hp-service"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><h3>Lift Maintenance</h3><p>Preventative servicing focused on reliability and operational performance.</p></article>
+        <article class="hp-service"><i class="fa-solid fa-gears" aria-hidden="true"></i><h3>Lift Repairs</h3><p>Technical fault assessment and corrective repair services.</p></article>
+        <article class="hp-service"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i><h3>Lift Modernisation</h3><p>Upgrades to existing lift equipment and systems.</p></article>
+        <article class="hp-service"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><h3>Technical Consulting</h3><p>Professional technical advice and assessment of lift requirements.</p></article>
+    </div>
+    <a asp-controller="Home" asp-action="Services" class="btn">Explore all services <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+</section>
 
 <section class="why-us">
 
-    <span class="section-label">Why choose us</span>
+    <div class="reveal-section">
 
-    <h2>Professional Lift Solutions You Can Depend On</h2>
+        <span class="section-label">
+            Why choose us
+        </span>
 
-    <p class="section-subtitle">
-        We combine technical expertise, quality workmanship and
-        professional customer service to provide safe, reliable and
-        efficient lift solutions.
-    </p>
+        <h2>
+            Professional Lift Solutions You Can Depend On
+        </h2>
+
+        <p class="section-subtitle">
+            We combine technical expertise, quality workmanship and
+            professional customer service to provide safe, reliable and
+            efficient lift solutions.
+        </p>
+
+    </div>
 
     <div class="features">
 
-        <article class="feature-card">
+        <article class="feature-card reveal-card">
 
-            <div class="feature-icon" aria-hidden="true">
+            <div class="feature-icon"
+                 aria-hidden="true">
+
                 <i class="fa-solid fa-shield-halved"></i>
+
             </div>
 
-            <h3>Safety and Compliance</h3>
+            <h3>
+                Safety and Compliance
+            </h3>
 
             <p>
                 Our work follows applicable safety requirements,
@@ -108,13 +182,18 @@
 
         </article>
 
-        <article class="feature-card">
+        <article class="feature-card reveal-card">
 
-            <div class="feature-icon" aria-hidden="true">
+            <div class="feature-icon"
+                 aria-hidden="true">
+
                 <i class="fa-solid fa-gears"></i>
+
             </div>
 
-            <h3>Technical Expertise</h3>
+            <h3>
+                Technical Expertise
+            </h3>
 
             <p>
                 We provide professional lift installation, maintenance,
@@ -123,13 +202,18 @@
 
         </article>
 
-        <article class="feature-card">
+        <article class="feature-card reveal-card">
 
-            
-            <div class="feature-icon" aria-hidden="true">
+            <div class="feature-icon"
+                 aria-hidden="true">
+
                 <i class="fa-solid fa-bolt"></i>
+
             </div>
-            <h3>Responsive Service</h3>
+
+            <h3>
+                Responsive Service
+            </h3>
 
             <p>
                 We understand the impact of lift downtime and respond
@@ -138,13 +222,18 @@
 
         </article>
 
-        <article class="feature-card">
+        <article class="feature-card reveal-card">
 
-            <div class="feature-icon" aria-hidden="true">
-                <i class="fa-solid fa-shield-halved"></i>
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                <i class="fa-solid fa-handshake"></i>
+
             </div>
 
-            <h3>Customer Commitment</h3>
+            <h3>
+                Customer Commitment
+            </h3>
 
             <p>
                 We value clear communication, dependable service and
@@ -159,21 +248,205 @@
 
 <!-- ==========================================
      CALL TO ACTION
-========================================== -->
+=========================================== -->
 
-<section class="cta">
+<section class="hp-projects"><div><span class="section-label">Our work</span><h2>Explore our projects</h2><p>Discover the types of lift projects and solutions we undertake.</p></div><a asp-controller="Home" asp-action="Projects" class="btn">View projects <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></section>
 
-    <h2>Ready to Discuss Your Lift Requirements?</h2>
+<section class="cta home-cta reveal-section">
 
-    <p>
-        Contact our team about new lift installations, servicing,
-        repairs, modernisation or technical consulting.
-    </p>
+    <div class="cta-glow"
+         aria-hidden="true">
+    </div>
 
-    <a asp-controller="Home"
-       asp-action="Contact"
-       class="btn">
-        Contact Us
-    </a>
+    <div class="home-cta-content">
+
+        <h2>
+            Ready to Discuss Your Lift Requirements?
+        </h2>
+
+        <p>
+            Contact our team about new lift installations, servicing,
+            repairs, modernisation or technical consulting.
+        </p>
+
+        <a asp-controller="Home"
+           asp-action="Contact"
+           class="btn">
+
+            Contact Us
+
+            <i class="fa-solid fa-arrow-right"
+               aria-hidden="true"></i>
+
+        </a>
+
+    </div>
 
 </section>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                // ==========================================
+                // SCROLL REVEAL
+                // ==========================================
+
+                const revealElements =
+                    document.querySelectorAll(
+                        ".reveal-item, .reveal-section, .reveal-card");
+
+                if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+                    revealElements.forEach(element => element.classList.add("is-visible"));
+                    return;
+                }
+
+                const revealObserver =
+                    new IntersectionObserver(
+                        entries => {
+
+                            entries.forEach(entry => {
+
+                                if (entry.isIntersecting) {
+
+                                    entry.target.classList.add(
+                                        "is-visible");
+
+                                    revealObserver.unobserve(
+                                        entry.target);
+                                }
+
+                            });
+
+                        },
+                        {
+                            threshold: 0.15
+                        });
+
+                revealElements.forEach(element => {
+                    revealObserver.observe(element);
+                });
+
+
+                // ==========================================
+                // STAGGER FEATURE CARDS
+                // ==========================================
+
+                const cards =
+                    document.querySelectorAll(
+                        ".reveal-card");
+
+                cards.forEach((card, index) => {
+
+                    card.style.setProperty(
+                        "--reveal-delay",
+                        `${index * 120}ms`);
+
+                });
+
+
+                // ==========================================
+                // ANIMATED STATISTICS
+                // ==========================================
+
+                const counters =
+                    document.querySelectorAll(
+                        ".stat-number");
+
+                let countersStarted =
+                    false;
+
+                const statsSection =
+                    document.querySelector(
+                        ".home-stats");
+
+                if (statsSection) {
+
+                    const counterObserver =
+                        new IntersectionObserver(
+                            entries => {
+
+                                entries.forEach(entry => {
+
+                                    if (
+                                        entry.isIntersecting &&
+                                        !countersStarted) {
+
+                                        countersStarted =
+                                            true;
+
+                                        counters.forEach(
+                                            counter => {
+
+                                                const target =
+                                                    Number(
+                                                        counter.dataset.target);
+
+                                                const duration =
+                                                    1400;
+
+                                                const startTime =
+                                                    performance.now();
+
+                                                function updateCounter(
+                                                    currentTime) {
+
+                                                    const elapsed =
+                                                        currentTime -
+                                                        startTime;
+
+                                                    const progress =
+                                                        Math.min(
+                                                            elapsed /
+                                                            duration,
+                                                            1);
+
+                                                    const easedProgress =
+                                                        1 -
+                                                        Math.pow(
+                                                            1 - progress,
+                                                            3);
+
+                                                    counter.textContent =
+                                                        Math.floor(
+                                                            target *
+                                                            easedProgress);
+
+                                                    if (progress < 1) {
+
+                                                        requestAnimationFrame(
+                                                            updateCounter);
+                                                    }
+                                                    else {
+
+                                                        counter.textContent =
+                                                            target;
+                                                    }
+                                                }
+
+                                                requestAnimationFrame(
+                                                    updateCounter);
+
+                                            });
+
+                                        counterObserver.unobserve(
+                                            statsSection);
+                                    }
+
+                                });
+
+                            },
+                            {
+                                threshold: 0.35
+                            });
+
+                    counterObserver.observe(
+                        statsSection);
+                }
+
+            });
+    </script>
+}
